@@ -11,11 +11,35 @@
             "in": "query",
             "required": false,
             "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["low", "normal", "high"] }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 }
           }
         ],
         "responses": {
           "200": {
             "description": "List of todos",
+            "headers": {
+              "X-Total-Count": {
+                "description": "Number of todos matching the filters, before pagination",
+                "schema": { "type": "integer" }
+              }
+            },
             "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Todo" } } } }
           },
           "400": { "$ref": "#/components/responses/Error" }
@@ -80,6 +104,7 @@
           "id": { "type": "integer" },
           "title": { "type": "string" },
           "completed": { "type": "boolean" },
+          "priority": { "type": "string", "enum": ["low", "normal", "high"], "default": "normal" },
           "createdAt": { "type": "string", "format": "date-time" }
         }
       },
@@ -88,14 +113,16 @@
         "required": ["title"],
         "properties": {
           "title": { "type": "string", "minLength": 1 },
-          "completed": { "type": "boolean" }
+          "completed": { "type": "boolean" },
+          "priority": { "type": "string", "enum": ["low", "normal", "high"], "default": "normal" }
         }
       },
       "TodoInputUpdate": {
         "type": "object",
         "properties": {
           "title": { "type": "string", "minLength": 1 },
-          "completed": { "type": "boolean" }
+          "completed": { "type": "boolean" },
+          "priority": { "type": "string", "enum": ["low", "normal", "high"] }
         }
       },
       "Error": {
