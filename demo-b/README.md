@@ -35,7 +35,7 @@ First read the code and tell me your plan in a few bullets, then implement, run 
 - [x] `GET /todos?priority=high&completed=false` filters correctly
 - [x] Swagger (`/api-docs`) shows the new parameters and field
 - [x] `app/README.md` routes match the code
-- [ ] `git diff --stat` was read by a human; only expected files changed
+- [x] `git diff --stat` was read by a human; only expected files changed (reviewed 2026-12-02 for commit `169f9b990332e515f51b60d36fdd007995caae05` on `demo-b-rehearsal` only; not a review of `demo-b-live`)
 
 ## Why this connects to the course
 

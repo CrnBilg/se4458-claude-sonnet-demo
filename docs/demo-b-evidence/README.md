@@ -4,6 +4,21 @@ Evidence from the Demo B rehearsal on branch `demo-b-rehearsal`. In Demo B, Clau
 (Sonnet 5.5, Claude Pro login, no API key set) changes the existing Todo API from Demo A.
 The prompt is in [`demo-b/README.md`](../../demo-b/README.md).
 
+## Evidence scope
+
+All evidence in this folder was recorded during the Demo B rehearsal on branch
+`demo-b-rehearsal` and is consistent with development commit
+`169f9b990332e515f51b60d36fdd007995caae05`.
+
+- The recordings were made on the working tree on 2026-12-01 (Claude's run finished at 22:43
+  local time). The commit was created later, on 2026-12-02 at 01:32 (+03:00).
+- The numbers shown in the recordings match the commit: 4 tracked files, +174 / -8
+  (tests +107, `openapi.json` +29/-2, `todoService.js` +35/-5, `server.js` +3/-1).
+  The new `app/README.md` (+51) is not counted there, so the commit totals 5 files, +225 / -8.
+- **Byte-level equality between the recorded working tree and the commit was not verified.**
+  The evidence is consistent with the commit, not proven identical to it.
+- This is not the `demo-b-live` code (commit `3b3d760`, 17 tests).
+
 ## Requested change
 
 1. Pagination for `GET /todos` (`page`, `limit`, `X-Total-Count` header).
@@ -40,19 +55,45 @@ and `limit` above 50 returns 400.
 | `08_Todo_API_Server_Running.png` | Old-format data in place, server started on port 3000 |
 | `09_Final_Independent_Test_Results.png` | Final `npm test` run: 15 / 15 pass |
 
-## Videos (not in this repository)
+## Videos
 
-Video recordings are available locally. The sharing method will be decided later.
+The original recordings are only available locally (not committed; they are larger than GitHub's
+100 MB per-file limit). Compressed copies are on the `demo-b-videos` branch (these links work only
+while that branch exists; its `app/` code is the `demo-b-live` code, not commit `169f9b9`):
 
-The two recordings are larger than GitHub's 100 MB per-file limit, so they are not committed.
+- [`10_Demo_B_Claude_Code_Live_Development.mp4`](https://github.com/CrnBilg/se4458-claude-sonnet-demo/blob/demo-b-videos/docs/demo-b-evidence/10_Demo_B_Claude_Code_Live_Development.mp4)
+- [`11_Demo_B_Manual_API_Verification.mp4`](https://github.com/CrnBilg/se4458-claude-sonnet-demo/blob/demo-b-videos/docs/demo-b-evidence/11_Demo_B_Manual_API_Verification.mp4)
 
-| File | Size | SHA-256 (first 16 chars) |
-|---|---|---|
-| `10_Demo_B_Claude_Code_Live_Development.mp4` | 116.6 MB | `68CE0C510341C603` |
-| `11_Demo_B_Manual_API_Verification.mp4` | 284.6 MB | `C57937F52937F571` |
+| File | Original size | Compressed size | Compressed resolution | Duration | SHA-256 original / compressed (first 16 chars) |
+|---|---|---|---|---|---|
+| `10_...Live_Development.mp4` | 116.6 MB | 2.15 MB | 1395x720 | 118.0 s | `68CE0C510341C603` / `4E1B18DCFECC15DB` |
+| `11_...Manual_API_Verification.mp4` | 284.6 MB | 4.68 MB | 1419x720 | 298.9 s | `C57937F52937F571` / `A8FEE06DEF36E2BC` |
+
+Original resolutions are 1918x1014 and 1916x972. Compressed durations match the originals.
+
+### Review of the videos (2026-12-02)
+
+The review is **limited to sampled frames**. Originals were sampled about every 5-6 seconds
+and the compressed copies at 6 points. **The audio track and the moments between samples were
+not reviewed.** No OCR was used.
+
+- **Privacy:** no e-mail address, API key, token, password or system notification was seen in
+  the sampled frames. Two items were seen:
+  - A temporary Claude Code session directory identifier in command text (video 10, about
+    0:55 and 1:44-1:52).
+  - The local Windows user name in command paths and PowerShell prompts (video 10, same
+    moments; video 11, about 0:40-1:05 and 4:06-4:52).
+
+  The values are not repeated here. Because this repository is public, the compressed copy of
+  video 10 on `demo-b-videos` shows them. The decision on masking or removing it is still open.
+- **Readability (compressed copies):** terminal text, Swagger response bodies, status codes,
+  `x-total-count`, the `curl -i` output, the diff panel and "All 15 tests pass" are readable.
+  Small Swagger labels are small but legible.
+- **Content check:** video 11 ends with `Get-Content data\todos.json` showing the three
+  old-format records without `priority` (about 4:46-4:52).
 
 ## Notes
 
 - Screenshots were checked for e-mail addresses, keys and tokens before adding them; none are visible.
-- The videos have not been reviewed for personal data yet.
-- A human diff review is still open in [`demo-b/README.md`](../../demo-b/README.md).
+- The videos were reviewed for personal data on sampled frames only (see "Review of the videos").
+- Human diff review: completed on 2026-12-02 for development commit `169f9b990332e515f51b60d36fdd007995caae05` on `demo-b-rehearsal` only, and recorded in [`demo-b/README.md`](../../demo-b/README.md). It does not cover other commits or branches.
