@@ -687,25 +687,46 @@ function lastAnswer(m) {
   var ev = m.events || [];
   for (var i = ev.length - 1; i >= 0; i--) {
     var e = ev[i];
-    if ((e[2] === "info" || e[2] === "plan") && e[3] && !TOOL_RE.test(String(e[3]).trim())) return String(e[3]).replace(/**/g, "");
+    if ((e[2] === "info" || e[2] === "plan") && e[3] && !TOOL_RE.test(String(e[3]).trim())) return String(e[3]).replace(/\*\*/g, "");
   }
   return "";
 }
 function firstPlan(m) {
   var ev = m.events || [];
-  for (var i = 0; i < ev.length; i++) if (ev[i][2] === "plan" && ev[i][3]) return String(ev[i][3]).replace(/**/g, "");
+  for (var i = 0; i < ev.length; i++) if (ev[i][2] === "plan" && ev[i][3]) return String(ev[i][3]).replace(/\*\*/g, "");
   return "";
 }
 function answersPlaceholder() {
   $("anote").textContent = L("Çalıştırma bittiğinde burada her modelin kendi yazdığı son yanıt ve yaptığı işin sayıları görünür.", "When the run finishes, each model's own final reply and the numbers of its work appear here.");
   $("agrid").innerHTML = "";
 }
+/* Canlı çalışırken: her modelin şimdiye kadar yazdığı son mesaj; biten modelin sayıları hemen gelir */
+var liveAns = {}, liveRes = {};
+function liveAnswerEvent(id, kind, text) {
+  if ((kind === "info" || kind === "plan") && text && !TOOL_RE.test(String(text).trim())) { liveAns[id] = String(text).replace(/\*\*/g, ""); renderLiveAnswers(); }
+}
+function renderLiveAnswers() {
+  $("anote").textContent = L("Canlı: her model yeni bir mesaj yazdıkça kartı güncellenir (en fazla 200 karakter). Biten modelin sayıları hemen gelir.", "Live: each card updates as the model writes a new message (up to 200 characters). A finished model's numbers appear right away.");
+  $("agrid").innerHTML = MODELS.map(function (m) {
+    var r = liveRes[m.id];
+    if (r) return answerCard(fromRec({ scenario: { minNewTests: 1 }, models: [r] })[0], liveAns[m.id] || "", true);
+    var li = [L("çalışıyor…", "running…")];
+    var o = $("o-" + m.id); if (o && o.textContent) li.push(o.textContent + L(" çıktı token", " output tokens"));
+    return '<article class="acard" style="--c:' + m.color + '"><h3>' + esc(m.name) + '</h3>' +
+      '<p class="said"><em>' + L("Son mesajı", "Latest message") + '</em>' + (liveAns[m.id] ? esc(liveAns[m.id]) : L("(henüz metin yazmadı)", "(no text yet)")) + '</p>' +
+      '<ul>' + li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></article>';
+  }).join("");
+}
 function fillAnswers() {
   $("anote").textContent = MODE === "sim"
     ? L("SİMÜLASYON: yanıtlar örnek veridir, gerçek model çıktısı değildir.", "SIMULATION: replies are sample data, not real model output.")
     : L("Modelin oturum sonunda kendi yazdığı yanıt (kayıtta en fazla 200 karakter saklanır) ve çalıştırma sonrası bağımsız ölçülen sayılar.", "The reply each model wrote at the end of its session (recordings keep up to 200 characters) and numbers measured independently after the run.");
-  $("agrid").innerHTML = MODELS.map(function (m) {
-    var said = lastAnswer(m), li = [];
+  $("agrid").innerHTML = MODELS.map(function (m) { return answerCard(m, lastAnswer(m), false); }).join("");
+}
+function answerCard(m, said, fromLive) {
+  {
+    var li = [];
+    if (fromLive && !said) said = lastAnswer(m);
     if (m.files !== undefined) li.push(m.files + L(" dosya değişti", " files changed") + (m.added !== undefined ? ", +" + m.added + " / −" + m.deleted + L(" satır", " lines") : ""));
     if (m.totalTests !== undefined) li.push(m.passed + "/" + m.totalTests + L(" test geçti", " tests passed") + (m.newTests !== undefined ? ", " + m.newTests + L(" yeni test", " new tests") : ""));
     if (m.real && m.checks && m.checks.length) li.push(m.checks.filter(function (c) { return c.ok; }).length + "/" + m.checks.length + L(" otomatik kontrol geçti", " automatic checks passed"));
@@ -714,7 +735,7 @@ function fillAnswers() {
     return '<article class="acard" style="--c:' + m.color + '"><h3>' + esc(m.name) + '</h3>' +
       (said ? '<p class="said"><em>' + L("Son yanıt", "Final reply") + '</em>' + esc(said) + '</p>' : '<p class="said"><em>' + L("Son yanıt", "Final reply") + '</em>' + L("(kayıtta metin yanıt yok)", "(no text reply in the recording)") + '</p>') +
       '<ul>' + li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></article>';
-  }).join("");
+  }
 }
 function summaryPlaceholder() {
   sumEl.innerHTML = '<div class="sumc" style="grid-column:1/-1"><span>' + L('Sonuç özeti', 'Result summary') + '</span><b>' + L('Çalıştırma bittiğinde burada her modelin süresi, maliyeti, test ve kalite sayıları görünür.', 'When the run finishes, the time, cost, test and quality numbers of every model appear here.') + '</b></div>';
@@ -1096,6 +1117,7 @@ function onLive(ev) {
   if (ev.type === "warn") { $("checksNote").textContent = T(ev.msg); return; }
   if (ev.type === "error") { liveFail(ev.msg); return; }
   if (ev.type === "start") {
+    liveAns = {}; liveRes = {}; renderLiveAnswers();
     if (ev.scenario) {
       for (var si = 0; si < SCENARIOS.length; si++) if (SCENARIOS[si].id === ev.scenario.id && si !== cur) { cur = si; buildScen(); }
       if (ev.scenario.prompt) promptEl.value = ev.scenario.prompt;
@@ -1112,6 +1134,7 @@ function onLive(ev) {
     liveLog(id, e[2], e[3], e[0]);
     for (var i = 0; i < st.length; i++) st[i].className = "step" + (i < e[1] ? " past" : (i === e[1] ? " now" : ""));
     $("o-" + id).textContent = n(ev.outTok, 0);
+    liveAnswerEvent(id, e[2], e[3]);
     return;
   }
   if (ev.type === "checking") { $("chip-" + ev.model).textContent = T("Kontrol ediliyor"); return; }
@@ -1123,6 +1146,7 @@ function onLive(ev) {
     var stp = $("steps-" + r.id).children; for (var k = 0; k < stp.length; k++) stp[k].className = "step" + (k < 4 ? " past" : " now");
     $("chip-" + r.id).textContent = T("Bitti"); $("chip-" + r.id).className = "chip done";
     if (r.errorText) liveLog(r.id, "warn", r.errorText, r.dur);
+    liveRes[r.id] = r; renderLiveAnswers();
     return;
   }
   if (ev.type === "done") {

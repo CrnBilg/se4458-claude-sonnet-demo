@@ -1,0 +1,529 @@
+{
+  "version": 1,
+  "real": true,
+  "createdAt": "2026-12-08T20:47:15.214Z",
+  "baseRef": "origin/demo-a",
+  "baselineTotal": 10,
+  "effort": "medium",
+  "scenario": {
+    "id": "basit",
+    "title": "1 · Basit iş",
+    "desc": "Küçük, net, düşük risk",
+    "prompt": "In app/server.js add a GET /health endpoint that returns {\"status\":\"ok\"} with status 200, and add one test for it. Do not change anything else.",
+    "minNewTests": 1
+  },
+  "models": [
+    {
+      "id": "haiku",
+      "modelId": "claude-haiku-5-5",
+      "events": [
+        [
+          2.8,
+          0,
+          "info",
+          "Read(app/server.js)"
+        ],
+        [
+          3.1,
+          0,
+          "info",
+          "Glob(**/*.test.*)"
+        ],
+        [
+          3.5,
+          0,
+          "info",
+          "Glob(**/*.spec.*)"
+        ],
+        [
+          4,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          5.2,
+          0,
+          "fail",
+          "Hata: Exit code 1 cat: package.json: No such file or directory"
+        ],
+        [
+          7,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          7.1,
+          0,
+          "fail",
+          "Hata: This command changes directory before running a version-control command, which can pick up untruste…"
+        ],
+        [
+          8.2,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          10.2,
+          2,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          12.4,
+          1,
+          "edit",
+          "Update(app/server.js)"
+        ],
+        [
+          13.1,
+          1,
+          "edit",
+          "Update(app/test/todos.test.js)"
+        ],
+        [
+          14.4,
+          2,
+          "run",
+          "cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/z…"
+        ],
+        [
+          17.9,
+          2,
+          "ok",
+          "11 geçti, 0 kaldı"
+        ],
+        [
+          19.3,
+          2,
+          "info",
+          "I added `GET /health` to `app/server.js`, returning status 200 with `{\"status\":\"ok\"}`. I also added one test for it. The full suite passes: 11 of 11. Changes: - **`app/server.js`**: the route is regi…"
+        ],
+        [
+          19.9,
+          4,
+          "ok",
+          "Bitti."
+        ]
+      ],
+      "series": [
+        [
+          2.8,
+          25735,
+          21
+        ],
+        [
+          3.1,
+          25735,
+          21
+        ],
+        [
+          3.5,
+          25735,
+          21
+        ],
+        [
+          4,
+          25735,
+          21
+        ],
+        [
+          5.2,
+          25735,
+          21
+        ],
+        [
+          7,
+          55185,
+          24
+        ],
+        [
+          7.1,
+          55185,
+          24
+        ],
+        [
+          8.2,
+          85021,
+          40
+        ],
+        [
+          10.2,
+          116850,
+          43
+        ],
+        [
+          12.4,
+          149516,
+          46
+        ],
+        [
+          13.1,
+          149516,
+          46
+        ],
+        [
+          14.4,
+          183077,
+          62
+        ],
+        [
+          17.9,
+          183077,
+          62
+        ],
+        [
+          19.3,
+          217273,
+          70
+        ],
+        [
+          19.9,
+          217273,
+          70
+        ]
+      ],
+      "modelName": "claude-haiku-5-5",
+      "dur": 19.9,
+      "ttft": 2.8,
+      "inTok": 217273,
+      "outTok": 2246,
+      "costUsd": 0.006906800000000001,
+      "turns": 11,
+      "denied": 1,
+      "errorText": "",
+      "exitCode": 0,
+      "changedFiles": [
+        "app/server.js",
+        "app/test/todos.test.js"
+      ],
+      "files": 2,
+      "added": 10,
+      "deleted": 0,
+      "outOfScope": 0,
+      "totalTests": 11,
+      "passed": 11,
+      "newTests": 1,
+      "probeError": "",
+      "checks": [
+        {
+          "id": "tests",
+          "label": "Tüm testler geçti",
+          "ok": true
+        },
+        {
+          "id": "newtests",
+          "label": "En az 1 yeni test yazdı",
+          "ok": true
+        },
+        {
+          "id": "scope",
+          "label": "Kapsam dışı dosyaya dokunmadı",
+          "ok": true
+        },
+        {
+          "id": "health",
+          "label": "GET /health 200 ve {\"status\":\"ok\"} döndürüyor",
+          "ok": true
+        }
+      ],
+      "miss": "Yok",
+      "firstTry": "yes",
+      "selfFix": "none",
+      "selfFixText": "Hata çıkmadı",
+      "rank": 3
+    },
+    {
+      "id": "sonnet",
+      "modelId": "claude-sonnet-5-5",
+      "events": [
+        [
+          3.3,
+          0,
+          "info",
+          "Read(app/server.js)"
+        ],
+        [
+          3.4,
+          0,
+          "info",
+          "Glob(**/*.{test,spec}.js)"
+        ],
+        [
+          5.1,
+          0,
+          "info",
+          "Read(app/test/todos.test.js)"
+        ],
+        [
+          6.8,
+          1,
+          "edit",
+          "Update(app/server.js)"
+        ],
+        [
+          8,
+          1,
+          "edit",
+          "Update(app/test/todos.test.js)"
+        ],
+        [
+          9.2,
+          1,
+          "info",
+          "I added `GET /health` to `app/server.js`. It returns `{\"status\":\"ok\"}` with status 200. I put one test for it in `app/test/todos.test.js`. I haven't run the test suite."
+        ],
+        [
+          9.8,
+          4,
+          "ok",
+          "Bitti."
+        ]
+      ],
+      "series": [
+        [
+          3.3,
+          24910,
+          21
+        ],
+        [
+          3.4,
+          24910,
+          21
+        ],
+        [
+          5.1,
+          53030,
+          37
+        ],
+        [
+          6.8,
+          81902,
+          53
+        ],
+        [
+          8,
+          81902,
+          53
+        ],
+        [
+          9.2,
+          111585,
+          121
+        ],
+        [
+          9.8,
+          111585,
+          121
+        ]
+      ],
+      "modelName": "claude-sonnet-5-5",
+      "dur": 9.8,
+      "ttft": 3.3,
+      "inTok": 111585,
+      "outTok": 932,
+      "costUsd": 0.0769891,
+      "turns": 6,
+      "denied": 0,
+      "errorText": "",
+      "exitCode": 0,
+      "changedFiles": [
+        "app/server.js",
+        "app/test/todos.test.js"
+      ],
+      "files": 2,
+      "added": 10,
+      "deleted": 0,
+      "outOfScope": 0,
+      "totalTests": 11,
+      "passed": 11,
+      "newTests": 1,
+      "probeError": "",
+      "checks": [
+        {
+          "id": "tests",
+          "label": "Tüm testler geçti",
+          "ok": true
+        },
+        {
+          "id": "newtests",
+          "label": "En az 1 yeni test yazdı",
+          "ok": true
+        },
+        {
+          "id": "scope",
+          "label": "Kapsam dışı dosyaya dokunmadı",
+          "ok": true
+        },
+        {
+          "id": "health",
+          "label": "GET /health 200 ve {\"status\":\"ok\"} döndürüyor",
+          "ok": true
+        }
+      ],
+      "miss": "Yok",
+      "firstTry": "none",
+      "selfFix": "none",
+      "selfFixText": "Hata çıkmadı",
+      "rank": 1
+    },
+    {
+      "id": "opus",
+      "modelId": "claude-opus-5-5",
+      "events": [
+        [
+          3.8,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          5.2,
+          0,
+          "fail",
+          "Hata: Exit code 2 .gitignore app/openapi.json app/package-lock.json app/package.json app/server.js app/te…"
+        ],
+        [
+          7.1,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          9.8,
+          1,
+          "edit",
+          "Update(app/server.js)"
+        ],
+        [
+          11.5,
+          1,
+          "edit",
+          "Update(app/test/todos.test.js)"
+        ],
+        [
+          13.6,
+          2,
+          "run",
+          "cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/z…"
+        ],
+        [
+          17.2,
+          2,
+          "ok",
+          "11 geçti, 0 kaldı"
+        ],
+        [
+          19.3,
+          2,
+          "info",
+          "I added `GET /health` and one test for it. All 11 tests pass, including the new one. - **`app/server.js`:** the new route returns status 200 with `{\"status\":\"ok\"}`. It sits just above the `/todos` ro…"
+        ],
+        [
+          19.9,
+          4,
+          "ok",
+          "Bitti."
+        ]
+      ],
+      "series": [
+        [
+          3.8,
+          24979,
+          21
+        ],
+        [
+          5.2,
+          24979,
+          21
+        ],
+        [
+          7.1,
+          53151,
+          37
+        ],
+        [
+          9.8,
+          82574,
+          53
+        ],
+        [
+          11.5,
+          82574,
+          53
+        ],
+        [
+          13.6,
+          112780,
+          69
+        ],
+        [
+          17.2,
+          112780,
+          69
+        ],
+        [
+          19.3,
+          143484,
+          237
+        ],
+        [
+          19.9,
+          143484,
+          237
+        ]
+      ],
+      "modelName": "claude-opus-5-5",
+      "dur": 19.9,
+      "ttft": 3.8,
+      "inTok": 143484,
+      "outTok": 1233,
+      "costUsd": 0.17434940000000002,
+      "turns": 6,
+      "denied": 0,
+      "errorText": "",
+      "exitCode": 0,
+      "changedFiles": [
+        "app/server.js",
+        "app/test/todos.test.js"
+      ],
+      "files": 2,
+      "added": 10,
+      "deleted": 0,
+      "outOfScope": 0,
+      "totalTests": 11,
+      "passed": 11,
+      "newTests": 1,
+      "probeError": "",
+      "checks": [
+        {
+          "id": "tests",
+          "label": "Tüm testler geçti",
+          "ok": true
+        },
+        {
+          "id": "newtests",
+          "label": "En az 1 yeni test yazdı",
+          "ok": true
+        },
+        {
+          "id": "scope",
+          "label": "Kapsam dışı dosyaya dokunmadı",
+          "ok": true
+        },
+        {
+          "id": "health",
+          "label": "GET /health 200 ve {\"status\":\"ok\"} döndürüyor",
+          "ok": true
+        }
+      ],
+      "miss": "Yok",
+      "firstTry": "yes",
+      "selfFix": "none",
+      "selfFixText": "Hata çıkmadı",
+      "rank": 2
+    }
+  ]
+}
