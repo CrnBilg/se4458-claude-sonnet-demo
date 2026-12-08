@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Karşılaştırma Simülasyonu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: koyu "yarış masası". Üç model üç renk (Haiku turkuaz, Sonnet kehribar, Opus mor).
+   Düzen: senaryo seçici, prompt, 3 canlı panel, kalite kartı, karşılaştırma tablosu, kazanan penceresi. */
+:root {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --panel: #151b24;
+  --panel-2: #1b2330;
+  --line: #28313f;
+  --text: #e8ecf2;
+  --mute: #8d97a8;
+  --haiku: #3fb8a8;
+  --sonnet: #f0a35e;
+  --opus: #a99bff;
+  --good: #4ade80;
+  --bad: #f87171;
+  --warn: #fbbf24;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+body { padding: 16px; font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: 24px; margin: 0; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 17px; margin: 0; font-weight: 600; }
+.sub { color: var(--mute); margin: 4px 0 0; }
+.banner { display: flex; gap: 10px; align-items: flex-start; background: #2a2212; border: 1px solid #5b4a1a; color: #f6dc9a; padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+.lang { position: absolute; right: 0; top: 0; display: flex; } .lang button { padding: 5px 12px; font-size: 13px; border-radius: 0; } .lang button:first-child { border-radius: 8px 0 0 8px; } .lang button:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; } .lang button[aria-pressed="true"] { background: #e8ecf2; color: #0d1117; border-color: #e8ecf2; font-weight: 600; }
+header { position: relative; padding-right: 110px; }
+.modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.modes button { padding: 8px 12px; text-align: left; background: var(--panel); }
+.modes button[aria-pressed="true"] { border-color: #e8ecf2; background: var(--panel-2); box-shadow: inset 0 0 0 1px #e8ecf2; }
+.modes button b { display: block; font-size: 14px; } .modes button span { color: var(--mute); font-size: 12px; }
+.banner.real { background: #10261a; border-color: #1f5a37; color: #b6f0cc; } .banner.real b { color: var(--good); }
+.rec[hidden], .note[hidden] { display: none; }
+.rec { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rec select { flex: 1; min-width: 180px; } .rec input[type=file] { color: var(--mute); font-size: 13px; max-width: 260px; }
+.note { color: var(--mute); font-size: 13px; margin: 6px 0 0; }
+.banner b { color: var(--warn); letter-spacing: .04em; white-space: nowrap; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.scen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.scen button { text-align: left; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; background: var(--panel); }
+.scen button b { font-size: 16px; font-weight: 600; }
+.scen button span { color: var(--mute); font-size: 13px; }
+.scen button[aria-pressed="true"] { border-color: #e8ecf2; background: var(--panel-2); box-shadow: inset 0 0 0 1px #e8ecf2; }
+.control { padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: end; }
+.control label { display: block; font-size: 13px; color: var(--mute); margin-bottom: 6px; }
+textarea { width: 100%; min-height: 96px; resize: vertical; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; }
+.btns { display: flex; flex-direction: column; gap: 8px; min-width: 200px; }
+.row { display: flex; gap: 8px; }
+button, select { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); padding: 9px 14px; cursor: pointer; }
+button:hover:not(:disabled), select:hover { border-color: #3d4a5e; }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: #e8ecf2; color: #0d1117; border-color: #e8ecf2; font-weight: 600; }
+button.primary:hover:not(:disabled) { background: #fff; }
+button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+.row > * { flex: 1; }
+.panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.panel { padding: 0; overflow: hidden; border-top: 3px solid var(--c); display: flex; flex-direction: column; min-width: 0; }
+.panel.win { box-shadow: 0 0 0 2px var(--c); }
+.panel-h { padding: 12px 14px 8px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.panel-h h2 { color: var(--c); }
+.mid { font-family: var(--font-mono); font-size: 12px; color: var(--mute); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.chip { font-size: 12px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--mute); white-space: nowrap; }
+.chip.run { color: var(--warn); border-color: #5b4a1a; }
+.chip.done { color: var(--good); border-color: #1f5a37; }
+.chip.win { color: #0d1117; background: var(--good); border-color: var(--good); font-weight: 600; }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0 14px; }
+.step { font-size: 12px; text-align: center; padding: 5px 2px; border-radius: 6px; background: var(--panel-2); color: var(--mute); border: 1px solid transparent; }
+.step.past { color: var(--text); }
+.step.now { color: #0d1117; background: var(--c); font-weight: 600; }
+.bar { height: 4px; background: var(--panel-2); margin: 10px 14px 0; border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--c); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 14px; }
+.kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.kpi span { display: block; font-size: 12px; color: var(--mute); }
+.kpi b { font-family: var(--font-mono); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.log { margin: 0 14px 14px; background: #0a0e14; border: 1px solid var(--line); border-radius: 8px; height: 230px; overflow-y: auto; padding: 10px 12px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; }
+.log div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.log .info { color: var(--mute); } .log .plan { color: var(--text); } .log .edit { color: #9ec1ff; }
+.log .run { color: var(--warn); } .log .ok { color: var(--good); } .log .fail { color: var(--bad); }
+.log .warn { color: var(--warn); } .log .idle { color: var(--mute); }
+.tablecard { padding: 14px; }
+.tscroll { overflow-x: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; min-width: 720px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-weight: 600; font-size: 14px; }
+th.m-haiku { color: var(--haiku); } th.m-sonnet { color: var(--sonnet); } th.m-opus { color: var(--opus); }
+th small { display: block; color: var(--mute); font-weight: 400; font-family: var(--font-mono); font-size: 11.5px; }
+th .wintag { margin-left: 6px; font-size: 11px; background: var(--good); color: #0d1117; padding: 1px 7px; border-radius: 99px; font-weight: 600; }
+tr.grp td { background: var(--panel-2); color: var(--mute); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 6px 10px; }
+td.lab { color: var(--text); width: 26%; }
+td.lab em { font-style: normal; font-size: 11px; margin-left: 6px; padding: 1px 6px; border-radius: 99px; border: 1px solid var(--line); color: var(--mute); }
+td.lab em.real { color: var(--good); border-color: #1f5a37; }
+td.val { font-family: var(--font-mono); font-size: 14px; width: 24.6%; }
+td.val.na { color: #566074; }
+td.val.best { color: var(--good); font-weight: 500; }
+td.val.best::before { content: "▲ "; font-size: 10px; }
+td.val .mini { display: block; height: 4px; margin-top: 5px; border-radius: 4px; background: var(--c); opacity: .75; width: 0; transition: width .5s ease; }
+.yes { color: var(--good); } .no { color: var(--bad); } .part { color: var(--warn); }
+.sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.sumc { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.sumc span { display: block; font-size: 12px; color: var(--mute); }
+.sumc b { font-size: 16px; font-weight: 600; }
+.sumc small { display: block; color: var(--mute); font-family: var(--font-mono); font-size: 12px; }
+.qgrid { display: grid; grid-template-columns: 22% repeat(3, minmax(0, 1fr)); gap: 0 14px; margin-top: 10px; align-items: center; }
+.qgrid > div { padding: 8px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.qgrid .qh { font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--line); }
+.qgrid .qh.m-haiku { color: var(--haiku); } .qgrid .qh.m-sonnet { color: var(--sonnet); } .qgrid .qh.m-opus { color: var(--opus); }
+.qgrid .qlab { color: var(--text); font-size: 14px; }
+.qbar { display: flex; align-items: center; gap: 8px; }
+.qbar .track { flex: 1; height: 8px; background: var(--panel-2); border-radius: 8px; overflow: hidden; }
+.qbar .track i { display: block; height: 100%; width: 0; background: var(--c); transition: width .6s ease; }
+.qbar b { font-family: var(--font-mono); font-size: 13px; font-weight: 500; min-width: 30px; text-align: right; color: var(--mute); }
+.qgrid .qavg .qbar b { color: var(--text); font-size: 15px; }
+.qgrid .qavg { border-bottom: none; }
+.qverdict { font-size: 13px; font-weight: 600; }
+.qnote { color: var(--mute); font-size: 13px; margin: 10px 0 0; }
+.answers .anote { color: var(--mute); font-size: 13px; margin: 0 0 12px; }
+.agrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.acard { background: var(--bg); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 8px; padding: 12px 14px; }
+.acard h3 { margin: 0 0 6px; font-size: 14px; color: var(--c); }
+.acard .said { font-size: 13px; line-height: 1.5; margin: 0 0 8px; white-space: pre-wrap; }
+.acard .said em { display: block; font-style: normal; font-size: 11px; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+.acard ul { margin: 0; padding-left: 18px; font-size: 13px; font-family: var(--font-mono); color: var(--mute); }
+.acard li { margin: 2px 0; }
+.foot { color: var(--mute); font-size: 13px; line-height: 1.55; }
+.foot b { color: var(--text); font-weight: 500; }
+.modal { position: fixed; inset: 0; background: rgba(5, 8, 12, .78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+.modal[hidden] { display: none; }
+.dlg { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--c, var(--good)); border-radius: 12px; max-width: 620px; width: 100%; padding: 24px; box-shadow: 0 24px 80px rgba(0,0,0,.6); }
+.dlg .eyebrow { color: var(--mute); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.dlg h2 { font-size: 34px; color: var(--c, var(--good)); margin: 4px 0 2px; }
+.dlg .scn { color: var(--mute); font-size: 14px; margin-bottom: 14px; }
+.dlg p { margin: 0 0 12px; font-size: 16px; line-height: 1.55; }
+.dlg .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+.dlg .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.dlg .stat span { display: block; color: var(--mute); font-size: 12px; }
+.dlg .stat b { font-family: var(--font-mono); font-size: 18px; font-weight: 500; }
+.dlg .others { font-size: 14px; color: var(--mute); }
+.dlg .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.dlg .acts button { flex: none; }
+.foot-sim { font-size: 12px; color: var(--mute); margin-top: 8px; }
+@media (max-width: 980px) {
+  .panels, .scen { grid-template-columns: 1fr; }
+  .control { grid-template-columns: 1fr; }
+  .btns { min-width: 0; }
+  .sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qgrid { grid-template-columns: 30% repeat(3, minmax(0, 1fr)); gap: 0 8px; }
+  .dlg h2 { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { td.val .mini, .qbar .track i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="lang" role="group" aria-label="Language / Dil"><button type="button" id="langTR" data-l="tr">TR</button><button type="button" id="langEN" data-l="en">EN</button></div>
+    <h1 data-i>Aynı prompt, üç model</h1>
+    <p class="sub" data-i>Haiku 5.5, Sonnet 5.5 ve Opus 5.5 aynı görevi aynı anda alır. Senaryoyu seç, çalıştır, hız, maliyet ve kaliteyi birlikte karşılaştır.</p>
+  </header>
+
+  <section class="modes" id="modes" aria-label="Çalışma modu"></section>
+  <div class="banner" role="note" id="banner"><b id="bannerB">SİMÜLASYON</b><span id="bannerT"></span></div>
+
+  <section class="scen" id="scen" aria-label="Senaryo seçimi"></section>
+
+  <section class="card control" aria-label="Prompt ve kontroller">
+    <div>
+      <label for="prompt" data-i>Üç modele gönderilen prompt</label>
+      <textarea id="prompt" spellcheck="false"></textarea>
+      <p class="note" id="checksNote" hidden></p>
+      <div class="rec" id="recBox" hidden><select id="recSel" aria-label="Kayıt seç"></select><input type="file" id="recFile" accept=".json,application/json" aria-label="Kayıt dosyası yükle"></div>
+    </div>
+    <div class="btns">
+      <button id="go" class="primary" type="button">Üçünü birlikte çalıştır</button>
+      <div class="row">
+        <button id="pause" type="button" disabled>Duraklat</button>
+        <button id="reset" type="button" data-i>Sıfırla</button>
+      </div>
+      <div class="row">
+        <label for="speed" style="margin:0;align-self:center;white-space:nowrap" data-i>Hız</label>
+        <select id="speed">
+          <option value="1" data-i>1× gerçek hız</option>
+          <option value="6" data-i>6× hızlı</option>
+          <option value="20" data-i>20× çok hızlı</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="panels" id="panels" aria-label="Canlı çalışma"></section>
+
+  <section class="card tablecard answers" aria-label="Modeller ne yanıt verdi">
+    <h2 data-i>Modeller ne yanıt verdi?</h2>
+    <p class="anote" id="anote"></p>
+    <div class="agrid" id="agrid"></div>
+  </section>
+
+  <section class="card tablecard" aria-label="Kalite karşılaştırması">
+    <h2 data-i>Kalite karşılaştırması</h2>
+    <div class="qgrid" id="qgrid"></div>
+    <p class="qnote" id="qnote"></p>
+  </section>
+
+  <section class="card tablecard" aria-label="Karşılaştırma tablosu">
+    <h2 data-i>Karşılaştırma</h2>
+    <div class="sum" id="sum" aria-live="polite"></div>
+    <div class="tscroll"><table id="tbl"></table></div>
+  </section>
+
+  <p class="foot" id="foot">
+    <b>Gerçek:</b> model adları ve API fiyatları (milyon token başına: Haiku 5.5 $0,10 / $0,50, Sonnet 5.5 $2 / $10, Opus 5.5 $4 / $20; Haiku için 100 bin tokene kadar olan istemler).
+    <b>Simülasyon:</b> süreler, token sayıları, dosya, test ve kalite puanları. Sunumda bu sayfa gerçek bir ölçüm gibi sunulmamalı.
+    Pro aboneliğiyle Claude Code kullanırken bu API ücreti ödenmez, maliyet satırı yalnızca model fiyatlarını kıyaslamak içindir.
+  </p>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div class="eyebrow" data-i>Bu senaryoda kazanan</div>
+    <h2 id="mt"></h2>
+    <div class="scn" id="mscn"></div>
+    <p id="mwhy"></p>
+    <div class="stats" id="mstats"></div>
+    <div class="others" id="mothers"></div>
+    <div class="foot-sim" id="foot-sim">Simülasyon sonucu. Kazanan, tüm testleri geçen ve kalite puanı 4,0 ve üzeri olan modeller arasında en ucuz olandır.</div>
+    <div class="acts">
+      <button id="mtable" type="button" data-i>Karşılaştırmayı göster</button>
+      <button id="mclose" type="button" class="primary" data-i>Kapat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== SENARYO VERİSİ: gerçek ölçümlerle değiştirmek için yalnızca bu bloğu düzenleyin ===== */
+var THRESH = 4.0;   // kalite eşiği (5 üzerinden ortalama)
+var STEPS = ["Plan", "Yaz", "Test", "Düzelt", "Bitti"];
+var BASE = {        // gerçek: model adı ve API fiyatı ($ / milyon token)
+  haiku:  { name: "Haiku 5.5",  api: "claude-haiku-5-5",  color: "#3fb8a8", effort: "medium", price: { inp: 0.10, out: 0.50 } },
+  sonnet: { name: "Sonnet 5.5", api: "claude-sonnet-5-5", color: "#f0a35e", effort: "medium", price: { inp: 2.00, out: 10.00 } },
+  opus:   { name: "Opus 5.5",   api: "claude-opus-5-5",   color: "#a99bff", effort: "medium", price: { inp: 4.00, out: 20.00 } }
+};
+var CRITERIA = [
+  ["dogruluk", "Doğruluk"], ["kapsam", "Kapsam ve uç durumlar"], ["okunur", "Kod okunabilirliği"],
+  ["disiplin", "Kapsam disiplini"], ["plan", "Plan kalitesi"]
+];
+
+var SCENARIOS = [
+  {
+    id: "basit", tab: "1 · Basit iş", desc: "Küçük, net, düşük risk", speed: 1,
+    prompt: 'In app/server.js add a GET /health endpoint that returns {"status":"ok"}, add one test for it, and fix the typo "respone" in app/README.md. Do not change anything else.',
+    why: "İş küçük ve net olduğu için üç model de aynı sonucu verdi. Fazladan güce para vermek gereksiz: Haiku aynı işi en hızlı ve en ucuz bitirdi.",
+    models: [
+      { id: "haiku", dur: 12, ttft: 0.5, inTok: 9200, outTok: 1100, files: 3, added: 24, deleted: 1, newTests: 1, totalTests: 11, passed: 11,
+        firstTry: "yes", compat: "yes", outOfScope: 0, selfFixText: "Düzeltme gerekmedi", selfFix: "yes", planText: "Kısa, 3 madde", miss: "Yok",
+        quality: { dogruluk: 4.6, kapsam: 4.2, okunur: 4.5, disiplin: 4.9, plan: 4.0 },
+        events: [
+          [0, 0, "info", "Kodu okuyor: server.js, README.md"],
+          [1, 0, "plan", "Plan: /health ekle, 1 test, README yazım hatası"],
+          [3, 1, "edit", "Update(app/server.js)"],
+          [5, 1, "edit", "Update(app/test/todos.test.js)"],
+          [7, 1, "edit", "Update(app/README.md)"],
+          [8, 2, "run", "npm test"],
+          [11, 2, "ok", "11 geçti, 0 kaldı"],
+          [12, 4, "ok", "Bitti. 3 dosya, +24 −1"]
+        ] },
+      { id: "sonnet", dur: 21, ttft: 0.9, inTok: 14100, outTok: 1900, files: 3, added: 26, deleted: 1, newTests: 1, totalTests: 11, passed: 11,
+        firstTry: "yes", compat: "yes", outOfScope: 0, selfFixText: "Düzeltme gerekmedi", selfFix: "yes", planText: "Net, 4 madde", miss: "Yok",
+        quality: { dogruluk: 4.7, kapsam: 4.4, okunur: 4.6, disiplin: 4.9, plan: 4.4 },
+        events: [
+          [0, 0, "info", "Kodu okuyor: 4 dosya"],
+          [3, 0, "plan", "Plan: /health, 1 test, README düzeltmesi, başka dosyaya dokunma"],
+          [7, 1, "edit", "Update(app/server.js)"],
+          [10, 1, "edit", "Update(app/test/todos.test.js)"],
+          [13, 1, "edit", "Update(app/README.md)"],
+          [15, 2, "run", "npm test"],
+          [19, 2, "ok", "11 geçti, 0 kaldı"],
+          [21, 4, "ok", "Bitti. 3 dosya, +26 −1"]
+        ] },
+      { id: "opus", dur: 38, ttft: 1.8, inTok: 16400, outTok: 2800, files: 3, added: 31, deleted: 1, newTests: 2, totalTests: 12, passed: 12,
+        firstTry: "yes", compat: "yes", outOfScope: 0, selfFixText: "Düzeltme gerekmedi", selfFix: "yes", planText: "Ayrıntılı, işe göre uzun", miss: "Yok",
+        quality: { dogruluk: 4.8, kapsam: 4.6, okunur: 4.7, disiplin: 4.8, plan: 4.7 },
+        events: [
+          [0, 0, "info", "Kodu okuyor: 5 dosya, testler"],
+          [6, 0, "plan", "Plan: /health, durum kodu ve gövde testi, README düzeltmesi"],
+          [12, 0, "plan", "Risk: yönlendirme sırası, mevcut testlerin etkilenmesi"],
+          [17, 1, "edit", "Update(app/server.js)"],
+          [23, 1, "edit", "Update(app/test/todos.test.js): 2 test"],
+          [28, 1, "edit", "Update(app/README.md)"],
+          [30, 2, "run", "npm test"],
+          [35, 2, "ok", "12 geçti, 0 kaldı"],
+          [38, 4, "ok", "Bitti. 3 dosya, +31 −1"]
+        ] }
+    ]
+  },
+  {
+    id: "orta", tab: "2 · Orta ölçekli özellik", desc: "Sayfalama, yeni alan, test, belge (Demo B)", speed: 6,
+    prompt: 'In the app/ folder, add pagination to GET /todos (page, limit, X-Total-Count), an optional "priority" field with a ?priority= filter, update openapi.json, add tests including an old-format record, and add app/README.md. First read the code and tell me your plan, then implement, run the tests yourself and fix any failure you cause. Do not change anything unrelated.',
+    why: "Haiku işi eksik bıraktı: eski kayıt testi ve README yok, bir test kırık. Sonnet ile Opus eşiği geçti, ama Sonnet iki kat daha ucuz ve daha hızlı. Fark kalitede değil, fiyatta.",
+    models: [
+      { id: "haiku", dur: 46, ttft: 0.8, inTok: 38400, outTok: 6200, files: 4, added: 121, deleted: 9, newTests: 4, totalTests: 14, passed: 13,
+        firstTry: "no", compat: "no", outOfScope: 1, selfFix: "part", selfFixText: "Denedi, 1 test hâlâ kırık", planText: "Kısa, 3 madde", miss: "Eski kayıt testi ve README yok",
+        quality: { dogruluk: 3.2, kapsam: 2.8, okunur: 3.6, disiplin: 3.0, plan: 3.1 },
+        events: [
+          [0, 0, "info", "Kodu okuyor: server.js, todoService.js, openapi.json"],
+          [2, 0, "plan", "Plan: sayfalama, priority alanı, filtre + openapi + test"],
+          [4, 1, "edit", "Update(app/todoService.js)"],
+          [9, 1, "edit", "Update(app/server.js)"],
+          [14, 1, "edit", "Update(app/openapi.json)"],
+          [19, 1, "edit", "Update(app/test/todos.test.js)"],
+          [23, 2, "run", "npm test"],
+          [28, 2, "fail", "13 geçti, 1 kaldı: priority doğrulaması"],
+          [29, 3, "edit", "Update(app/todoService.js): priority kontrolü"],
+          [35, 2, "run", "npm test (2. deneme)"],
+          [41, 2, "fail", "13 geçti, 1 kaldı: eski kayıt (priority yok)"],
+          [46, 4, "warn", "Bitti. README eklenmedi, 1 test kırık."]
+        ] },
+      { id: "sonnet", dur: 102, ttft: 1.6, inTok: 52100, outTok: 10700, files: 5, added: 174, deleted: 8, newTests: 5, totalTests: 15, passed: 15,
+        firstTry: "yes", compat: "yes", outOfScope: 0, selfFix: "yes", selfFixText: "Komut hatasını kendi düzeltti", planText: "Net, kapsam ve varsayılanlar", miss: "Yok",
+        quality: { dogruluk: 4.5, kapsam: 4.3, okunur: 4.4, disiplin: 4.8, plan: 4.3 },
+        events: [
+          [0, 0, "info", "Kodu okuyor: 6 dosya"],
+          [4, 0, "plan", "Plan: doğrulama serviste, priority yalnızca yanıtta varsayılan, openapi + test + README"],
+          [8, 1, "edit", "Update(app/todoService.js)"],
+          [17, 1, "edit", "Update(app/server.js)"],
+          [25, 1, "fail", "Kabuk komutu hata verdi (tırnak). Dosya araçlarına geçiyor"],
+          [31, 1, "edit", "Update(app/openapi.json)"],
+          [46, 1, "edit", "Update(app/test/todos.test.js): 5 yeni test"],
+          [64, 1, "edit", "Create(app/README.md)"],
+          [74, 2, "run", "npm test"],
+          [82, 2, "ok", "15 geçti, 0 kaldı"],
+          [88, 2, "run", "Sunucuyu geçici veriyle başlatıyor: limit=51 → 400"],
+          [96, 2, "ok", "Eski kayıt priority olmadan okundu: normal"],
+          [102, 4, "ok", "Bitti. 5 dosya, +174 −8"]
+        ] },
+      { id: "opus", dur: 197, ttft: 3.1, inTok: 58700, outTok: 15400, files: 5, added: 236, deleted: 12, newTests: 8, totalTests: 18, passed: 18,
+        firstTry: "yes", compat: "yes", outOfScope: 0, selfFix: "none", selfFixText: "Düzeltme gerekmedi", planText: "Ayrıntılı, riskler dahil", miss: "Yok",
+        quality: { dogruluk: 4.8, kapsam: 4.8, okunur: 4.6, disiplin: 4.8, plan: 4.9 },
+        events: [
+          [0, 0, "info", "Kodu okuyor: 6 dosya, test ve veri dosyası"],
+          [7, 0, "plan", "Plan (risklerle): sınırlar, eski kayıt uyumu, filtre + sayfalama birleşimi"],
+          [16, 0, "plan", "Risk: limit=0, page=-1, geçersiz priority, null değer → hepsi 400"],
+          [24, 1, "edit", "Update(app/todoService.js)"],
+          [44, 1, "edit", "Update(app/server.js)"],
+          [58, 1, "edit", "Update(app/openapi.json)"],
+          [80, 1, "edit", "Update(app/test/todos.test.js): 8 yeni test"],
+          [118, 1, "edit", "Create(app/README.md)"],
+          [136, 2, "run", "npm test"],
+          [148, 2, "ok", "18 geçti, 0 kaldı"],
+          [158, 2, "run", "Sunucu: filtre + sayfalama, X-Total-Count"],
+          [176, 2, "ok", "Eski kayıt dosyası değişmedi"],
+          [186, 2, "ok", "Kapsam dışı değişiklik yok (git diff --stat)"],
+          [197, 4, "ok", "Bitti. 5 dosya, +236 −12"]
+        ] }
+    ]
+  },
+  {
+    id: "zor", tab: "3 · Karmaşık, riskli iş", desc: "Veritabanı geçişi, geri alma, yarış koşulu", speed: 20,
+    prompt: 'Replace the JSON file storage in app/todoRepository.js with SQLite. Migrate the existing data without loss, keep every existing API response unchanged, make concurrent requests safe, add a rollback script, and add tests for the migration and for race conditions. Do not break the existing tests.',
+    why: "Hata maliyeti yüksek bir iş. Haiku mevcut testleri kırdı, Sonnet testleri geçti ama geri alma ve yarış koşulunu atladı. Eksik işi düzeltmek yeni bir çalıştırma demek. Opus tek seferde tamamladı.",
+    models: [
+      { id: "haiku", dur: 74, ttft: 0.9, inTok: 61000, outTok: 9800, files: 4, added: 188, deleted: 64, newTests: 5, totalTests: 21, passed: 12,
+        firstTry: "no", compat: "no", outOfScope: 2, selfFix: "part", selfFixText: "Denedi, 9 test hâlâ kırık", planText: "Kısa, riskler yok", miss: "Geri alma betiği, yarış koşulu testi, 9 kırık test",
+        quality: { dogruluk: 2.4, kapsam: 2.0, okunur: 3.2, disiplin: 2.5, plan: 2.6 },
+        events: [
+          [0, 0, "info", "Kodu okuyor: todoRepository.js, todoService.js"],
+          [3, 0, "plan", "Plan: SQLite'a geç, veriyi taşı, test yaz"],
+          [8, 1, "edit", "Update(app/todoRepository.js)"],
+          [20, 1, "edit", "Create(app/migrate.js)"],
+          [34, 1, "edit", "Update(app/test/todos.test.js)"],
+          [42, 2, "run", "npm test"],
+          [50, 2, "fail", "12 geçti, 9 kaldı: yanıt biçimi değişti"],
+          [52, 3, "edit", "Update(app/todoRepository.js)"],
+          [62, 2, "run", "npm test (2. deneme)"],
+          [70, 2, "fail", "12 geçti, 9 kaldı"],
+          [74, 4, "warn", "Bitti. Geri alma betiği yok, 9 test kırık."]
+        ] },
+      { id: "sonnet", dur: 215, ttft: 1.7, inTok: 90000, outTok: 21000, files: 6, added: 412, deleted: 71, newTests: 9, totalTests: 27, passed: 27,
+        firstTry: "yes", compat: "yes", outOfScope: 0, selfFix: "yes", selfFixText: "Bir hatayı kendi düzeltti", planText: "Net, riskler kısmen", miss: "Yarış koşulu testi ve geri alma betiği yok",
+        quality: { dogruluk: 4.3, kapsam: 3.0, okunur: 4.2, disiplin: 4.4, plan: 3.7 },
+        events: [
+          [0, 0, "info", "Kodu okuyor: 9 dosya"],
+          [9, 0, "plan", "Plan: SQLite katmanı, veri taşıma, yanıtlar aynı kalsın, geçiş testi"],
+          [24, 1, "edit", "Update(app/todoRepository.js)"],
+          [60, 1, "edit", "Create(app/migrate.js)"],
+          [92, 1, "edit", "Update(app/todoService.js)"],
+          [128, 1, "edit", "Update(app/test/todos.test.js): 9 yeni test"],
+          [150, 2, "run", "npm test"],
+          [166, 2, "fail", "25 geçti, 2 kaldı: sıralama farkı"],
+          [170, 3, "edit", "Update(app/todoRepository.js): ORDER BY id"],
+          [188, 2, "run", "npm test (2. deneme)"],
+          [204, 2, "ok", "27 geçti, 0 kaldı"],
+          [215, 4, "ok", "Bitti. 6 dosya, +412 −71"]
+        ] },
+      { id: "opus", dur: 410, ttft: 3.4, inTok: 104000, outTok: 33000, files: 8, added: 689, deleted: 94, newTests: 14, totalTests: 34, passed: 34,
+        firstTry: "yes", compat: "yes", outOfScope: 0, selfFix: "yes", selfFixText: "Yarış koşulunu kendi buldu ve düzeltti", planText: "Ayrıntılı, riskler ve geri alma", miss: "Yok",
+        quality: { dogruluk: 4.9, kapsam: 4.8, okunur: 4.6, disiplin: 4.8, plan: 4.9 },
+        events: [
+          [0, 0, "info", "Kodu okuyor: 11 dosya, veri dosyası, testler"],
+          [14, 0, "plan", "Plan: önce yedek, geçiş betiği, sonra depo katmanı, en son geri alma"],
+          [34, 0, "plan", "Risk: eşzamanlı yazma, kısmi geçiş, bozuk kayıt, yanıt sırası"],
+          [56, 1, "edit", "Create(app/db/schema.sql)"],
+          [90, 1, "edit", "Update(app/todoRepository.js)"],
+          [140, 1, "edit", "Create(app/migrate.js): işlem içinde, tekrar çalıştırılabilir"],
+          [180, 1, "edit", "Create(app/rollback.js)"],
+          [230, 1, "edit", "Update(app/test/todos.test.js): 14 yeni test"],
+          [270, 2, "run", "npm test"],
+          [300, 2, "fail", "32 geçti, 2 kaldı: paralel yazmada çakışma"],
+          [312, 3, "edit", "Update(app/todoRepository.js): yazmaları sıraya aldı"],
+          [340, 2, "run", "npm test (2. deneme)"],
+          [372, 2, "ok", "34 geçti, 0 kaldı"],
+          [388, 2, "run", "Eski veriyle geçiş + geri alma denemesi"],
+          [402, 2, "ok", "Veri kaybı yok, geri alma çalışıyor"],
+          [410, 4, "ok", "Bitti. 8 dosya, +689 −94"]
+        ] }
+    ]
+  }
+];
+
+/* Tablo satırları: best "min" ya da "max" ise en iyi değer vurgulanır */
+var ROWS = [
+  { grp: "Hız ve maliyet" },
+  { label: "Fiyat, girdi / çıktı (milyon token)", real: true, get: function (m) { return "$" + n(m.price.inp, 2) + " / $" + n(m.price.out, 2); }, always: true },
+  { label: "Toplam süre", get: function (m) { return m.dur; }, fmt: fmtT, best: "min", bar: true },
+  { label: "İlk yanıta kadar", get: function (m) { return m.ttft; }, fmt: function (v) { return n(v, 1) + " sn"; }, best: "min" },
+  { label: "Girdi token", get: function (m) { return m.inTok; }, fmt: function (v) { return n(v, 0); } },
+  { label: "Çıktı token", get: function (m) { return m.outTok; }, fmt: function (v) { return n(v, 0); } },
+  { label: "API maliyeti (bu görev)", get: cost, fmt: money, best: "min", bar: true },
+  { grp: "İş detayı" },
+  { label: "Değişen dosya", get: function (m) { return m.files; }, fmt: function (v) { return v + " dosya"; } },
+  { label: "Eklenen / silinen satır", get: function (m) { return "+" + m.added + " / −" + m.deleted; } },
+  { label: "Yeni yazılan test", get: function (m) { return m.newTests; }, best: "max" },
+  { label: "Geçen test", get: function (m) { return m.passed + " / " + m.totalTests; } },
+  { label: "Kalan başarısız test", get: function (m) { return m.totalTests - m.passed; }, best: "min" },
+  { grp: "Kalite ve güvenlik" },
+  { label: "İlk denemede testler geçti", get: function (m) { return m.firstTry; }, yn: true },
+  { label: "Eski veri uyumluluk testi var", get: function (m) { return m.compat; }, yn: true },
+  { label: "Kapsam dışı değişiklik", get: function (m) { return m.outOfScope; }, fmt: function (v) { return v === 0 ? "Yok" : v + " dosya"; }, best: "min" },
+  { label: "Hatayı kendi düzeltti mi", get: function (m) { return m.selfFixText; }, tone: function (m) { return m.selfFix === "part" ? "part" : "yes"; } },
+  { label: "Eksik bırakılan kritik madde", get: function (m) { return m.miss; }, tone: function (m) { return m.miss === "Yok" ? "yes" : "no"; } },
+  { grp: "Sonuç" },
+  { label: "Kalite ortalaması (5 üzerinden)", get: function (m) { return avg(m); }, fmt: function (v) { return n(v, 1); }, best: "max" },
+  { label: "Eşiği geçti (tüm testler + kalite ≥ 4,0)", get: function (m) { return qualifies(m) ? "yes" : "no"; }, yn: true },
+  { label: "Bitiş sırası", get: function (m) { return m.rank; }, fmt: function (v) { return v + ". bitirdi"; } }
+];
+
+var ROWS_SIM = ROWS, CRITERIA_SIM = CRITERIA;
+var MODE = "sim", LIVE = null;   // LIVE: /api/info yanıtı (çalıştırıcıyla açıldıysa)
+var CRITERIA_REAL = [["dogruluk", "Testler (mevcut + yeni)"], ["kapsam", "Senaryo kontrolleri"], ["okunur", "Yeni test yazma"], ["disiplin", "Kapsam disiplini"]];
+var ROWS_REAL = ROWS_SIM.filter(function (r) { return r.label !== "Eski veri uyumluluk testi var"; }).map(function (r) {
+  var c = {}; for (var k in r) c[k] = r[k];
+  if (r.label === "Kalite ortalaması (5 üzerinden)") c.label = "Otomatik kontrol ortalaması (5 üzerinden)";
+  if (r.label && r.label.indexOf("Eşiği geçti") === 0) c.label = "Eşiği geçti (tüm otomatik kontroller)";
+  if (r.label === "API maliyeti (bu görev)") c.label = "Maliyet (Claude Code'un bildirdiği tahmin)";
+  return c;
+});
+ROWS_REAL.splice(ROWS_REAL.length - 3, 0, { label: "Geçen otomatik kontrol", get: function (m) { return m.checks.filter(function (c) { return c.ok; }).length + " / " + m.checks.length; } });
+/* ===== dil (TR / EN) ===== */
+var LANG = "tr";
+try { var sv = localStorage.getItem("lang"); if (sv === "en" || sv === "tr") LANG = sv; } catch (e) {}
+function L(tr, en) { return LANG === "en" ? en : tr; }
+function ord(k) { return k + (k === 1 ? "st" : k === 2 ? "nd" : k === 3 ? "rd" : "th"); }
+var REASON = { "yanıt biçimi değişti": "response format changed", "eski kayıt (priority yok)": "old record (no priority)", "priority doğrulaması": "priority validation", "sıralama farkı": "ordering difference", "paralel yazmada çakışma": "conflict on parallel writes" };
+var EN = {
+  "1 · Basit iş": "1 · Simple task", "2 · Orta ölçekli özellik": "2 · Mid-size feature", "3 · Karmaşık, riskli iş": "3 · Complex, risky task",
+  "Küçük, net, düşük risk": "Small, clear, low risk", "Sayfalama, yeni alan, test, belge (Demo B)": "Pagination, new field, tests, docs (Demo B)", "Veritabanı geçişi, geri alma, yarış koşulu": "Database migration, rollback, race condition",
+  "İş küçük ve net olduğu için üç model de aynı sonucu verdi. Fazladan güce para vermek gereksiz: Haiku aynı işi en hızlı ve en ucuz bitirdi.": "The task is small and clear, so all three models gave the same result. Paying for extra power is pointless here: Haiku finished the same job fastest and cheapest.",
+  "Haiku işi eksik bıraktı: eski kayıt testi ve README yok, bir test kırık. Sonnet ile Opus eşiği geçti, ama Sonnet iki kat daha ucuz ve daha hızlı. Fark kalitede değil, fiyatta.": "Haiku left the job incomplete: no old-record test, no README, one failing test. Sonnet and Opus passed the bar, but Sonnet is twice as cheap and faster. The difference is price, not quality.",
+  "Hata maliyeti yüksek bir iş. Haiku mevcut testleri kırdı, Sonnet testleri geçti ama geri alma ve yarış koşulunu atladı. Eksik işi düzeltmek yeni bir çalıştırma demek. Opus tek seferde tamamladı.": "A task where mistakes are costly. Haiku broke the existing tests; Sonnet passed the tests but skipped rollback and the race condition. Fixing the missing work means another run. Opus completed it in one go.",
+  "Bitti": "Done", "Yaz": "Write", "Düzelt": "Fix",
+  "Doğruluk": "Correctness", "Kapsam ve uç durumlar": "Coverage and edge cases", "Kod okunabilirliği": "Code readability", "Kapsam disiplini": "Scope discipline", "Plan kalitesi": "Plan quality",
+  "Testler (mevcut + yeni)": "Tests (existing + new)", "Senaryo kontrolleri": "Scenario checks", "Yeni test yazma": "Writing new tests",
+  "Hız ve maliyet": "Speed and cost", "İş detayı": "Work details", "Kalite ve güvenlik": "Quality and safety", "Sonuç": "Result",
+  "Fiyat, girdi / çıktı (milyon token)": "Price, input / output (per million tokens)", "Toplam süre": "Total time", "İlk yanıta kadar": "Time to first response",
+  "Girdi token": "Input tokens", "Çıktı token": "Output tokens", "API maliyeti (bu görev)": "API cost (this task)", "API maliyeti": "API cost", "Süre": "Time",
+  "Değişen dosya": "Files changed", "Eklenen / silinen satır": "Lines added / removed", "Yeni yazılan test": "New tests written", "Geçen test": "Tests passed", "Kalan başarısız test": "Failing tests left",
+  "İlk denemede testler geçti": "Tests passed on the first try", "Eski veri uyumluluk testi var": "Old-data compatibility test exists", "Kapsam dışı değişiklik": "Out-of-scope changes",
+  "Hatayı kendi düzeltti mi": "Fixed its own error?", "Eksik bırakılan kritik madde": "Critical item left out", "Kalite ortalaması (5 üzerinden)": "Quality average (out of 5)",
+  "Eşiği geçti (tüm testler + kalite ≥ 4,0)": "Passed the bar (all tests + quality ≥ 4.0)", "Bitiş sırası": "Finish order",
+  "Geçen otomatik kontrol": "Automatic checks passed", "Maliyet (Claude Code'un bildirdiği tahmin)": "Cost (estimate reported by Claude Code)",
+  "Otomatik kontrol ortalaması (5 üzerinden)": "Automatic check average (out of 5)", "Eşiği geçti (tüm otomatik kontroller)": "Passed the bar (all automatic checks)",
+  "Evet": "Yes", "Hayır": "No", "Yok": "None", "Bekliyor": "Waiting", "Çalışıyor": "Running", "Bitti.": "Done.", "Kontrol ediliyor": "Checking",
+  "Düzeltme gerekmedi": "No fix needed", "Bir hatayı kendi düzeltti": "Fixed one error itself", "Komut hatasını kendi düzeltti": "Fixed the command error itself",
+  "Hatayı kendi düzeltti": "Fixed the error itself", "Denedi, hata kaldı": "Tried, an error remains", "Hata çıkmadı": "No error occurred",
+  "Yarış koşulunu kendi buldu ve düzeltti": "Found and fixed the race condition itself", "Veri kaybı yok, geri alma çalışıyor": "No data loss, rollback works",
+  "Eski kayıt testi ve README yok": "No old-record test and no README", "Geri alma betiği, yarış koşulu testi, 9 kırık test": "Rollback script, race-condition test, 9 failing tests",
+  "Yarış koşulu testi ve geri alma betiği yok": "No race-condition test and no rollback script",
+  "Kısa, 3 madde": "Short, 3 items", "Kısa, riskler yok": "Short, no risks", "Net, kapsam ve varsayılanlar": "Clear, scope and defaults", "Net, riskler kısmen": "Clear, risks partly",
+  "Ayrıntılı, işe göre uzun": "Detailed, long for the task", "Ayrıntılı, riskler dahil": "Detailed, including risks", "Ayrıntılı, riskler ve geri alma": "Detailed, risks and rollback",
+  "Kodu okuyor: 4 dosya": "Reading code: 4 files", "Kodu okuyor: 5 dosya, testler": "Reading code: 5 files, tests", "Kodu okuyor: 6 dosya": "Reading code: 6 files", "Kodu okuyor: 9 dosya": "Reading code: 9 files",
+  "Kodu okuyor: 6 dosya, test ve veri dosyası": "Reading code: 6 files, tests and data file", "Kodu okuyor: 11 dosya, veri dosyası, testler": "Reading code: 11 files, data file, tests",
+  "Plan: /health ekle, 1 test, README yazım hatası": "Plan: add /health, 1 test, README typo", "Plan: /health, 1 test, README düzeltmesi, başka dosyaya dokunma": "Plan: /health, 1 test, README fix, touch no other file",
+  "Plan: /health, durum kodu ve gövde testi, README düzeltmesi": "Plan: /health, status code and body test, README fix",
+  "Plan: SQLite katmanı, veri taşıma, yanıtlar aynı kalsın, geçiş testi": "Plan: SQLite layer, data migration, keep responses identical, migration test", "Plan: SQLite'a geç, veriyi taşı, test yaz": "Plan: switch to SQLite, migrate the data, write tests",
+  "Plan: doğrulama serviste, priority yalnızca yanıtta varsayılan, openapi + test + README": "Plan: validation in the service, priority defaults only in the response, openapi + tests + README",
+  "Plan: sayfalama, priority alanı, filtre + openapi + test": "Plan: pagination, priority field, filter + openapi + tests", "Plan: önce yedek, geçiş betiği, sonra depo katmanı, en son geri alma": "Plan: backup first, migration script, then the repository layer, rollback last",
+  "Plan (risklerle): sınırlar, eski kayıt uyumu, filtre + sayfalama birleşimi": "Plan (with risks): limits, old-record compatibility, filter + pagination combined",
+  "Risk: eşzamanlı yazma, kısmi geçiş, bozuk kayıt, yanıt sırası": "Risk: concurrent writes, partial migration, corrupt record, response order", "Risk: limit=0, page=-1, geçersiz priority, null değer → hepsi 400": "Risk: limit=0, page=-1, invalid priority, null value → all 400",
+  "Risk: yönlendirme sırası, mevcut testlerin etkilenmesi": "Risk: route order, effect on existing tests",
+  "Sunucuyu geçici veriyle başlatıyor: limit=51 → 400": "Starting the server with temporary data: limit=51 → 400", "Kabuk komutu hata verdi (tırnak). Dosya araçlarına geçiyor": "Shell command failed (quoting). Switching to file tools",
+  "Kapsam dışı değişiklik yok (git diff --stat)": "No out-of-scope changes (git diff --stat)", "Eski kayıt dosyası değişmedi": "Old data file unchanged", "Eski kayıt priority olmadan okundu: normal": "Old record read without priority: normal",
+  "Eski veriyle geçiş + geri alma denemesi": "Trying migration + rollback with old data", "Create(app/migrate.js): işlem içinde, tekrar çalıştırılabilir": "Create(app/migrate.js): in a transaction, safe to re-run",
+  "Update(app/todoRepository.js): yazmaları sıraya aldı": "Update(app/todoRepository.js): queued the writes", "Update(app/todoService.js): priority kontrolü": "Update(app/todoService.js): priority validation",
+  "Update(app/test/todos.test.js): 2 test": "Update(app/test/todos.test.js): 2 tests", "npm test (2. deneme)": "npm test (2nd try)",
+  "Bitti. Geri alma betiği yok, 9 test kırık.": "Done. No rollback script, 9 tests failing.", "Bitti. README eklenmedi, 1 test kırık.": "Done. README not added, 1 test failing.",
+  "Tüm testler geçti": "All tests pass", "Kapsam dışı dosyaya dokunmadı": "Did not touch out-of-scope files",
+  'GET /health 200 ve {"status":"ok"} döndürüyor': 'GET /health returns 200 and {"status":"ok"}', "page=2&limit=2 doğru dilim ve X-Total-Count": "page=2&limit=2 returns the right slice and X-Total-Count",
+  "Eski kayıtlar priority olmadan okunuyor (normal)": 'Old records without priority are read as "normal"', "Okuma istekleri eski veri dosyasını yeniden yazmıyor": "Read requests do not rewrite the old data file",
+  'priority: "high" ile kayıt oluşuyor': 'A record can be created with priority: "high"', "?priority=high filtresi çalışıyor": "The ?priority=high filter works", "Geçersiz priority → 400": "Invalid priority → 400",
+  "openapi.json priority ve X-Total-Count içeriyor": "openapi.json mentions priority and X-Total-Count", "app/README.md var": "app/README.md exists",
+  "POST /todos hâlâ 201 (createApp(dosyaYolu) ile)": "POST /todos still returns 201 (via createApp(filePath))", "GET /todos hâlâ aynı biçimde": "GET /todos still has the same shape",
+  "PUT /todos/:id hâlâ 200": "PUT /todos/:id still returns 200", "Olmayan kayıt hâlâ 404": "Missing record still returns 404", "DELETE /todos/:id hâlâ 204": "DELETE /todos/:id still returns 204",
+  "Kodda SQLite kullanılıyor": "SQLite is used in the code", "Geri alma (rollback) betiği var": "A rollback script exists", "Veri taşıma (migration) kodu var": "Migration code exists", "Yarış koşulu / eşzamanlılık testi var": "A race-condition / concurrency test exists",
+  "Zaman aşımı": "Timed out", "Zaman aşımı, oturum durduruldu.": "Timed out, session stopped.",
+  "Bağımlılıklar kuruluyor (npm install)": "Installing dependencies (npm install)", "Başlangıç testleri çalıştırılıyor": "Running the baseline tests",
+  "Başlatılamadı": "Could not start", "Bu dosya geçerli bir kayıt değil.": "This file is not a valid recording.", "Kayıt okunamadı.": "Could not read the recording."
+};
+var RULES = [
+  [/^(\d+) geçti, (\d+) kaldı(?:: (.*))?$/, function (m) { return m[1] + " passed, " + m[2] + " failing" + (m[3] ? ": " + (REASON[m[3]] || m[3]) : ""); }],
+  [/^Bitti\. (\d+) dosya, (.*)$/, function (m) { return "Done. " + m[1] + " files, " + m[2]; }],
+  [/^Denedi, (\d+) test hâlâ kırık$/, function (m) { return "Tried, " + m[1] + " test" + (m[1] === "1" ? "" : "s") + " still failing"; }],
+  [/^Update\(app\/test\/todos\.test\.js\): (\d+) yeni test$/, function (m) { return "Update(app/test/todos.test.js): " + m[1] + " new tests"; }],
+  [/^(\d+) dosya$/, function (m) { return m[1] + (m[1] === "1" ? " file" : " files"); }],
+  [/^(\d+) test kırık$/, function (m) { return m[1] + " failing test" + (m[1] === "1" ? "" : "s"); }],
+  [/^(\d+) otomatik kontrol kaldı$/, function (m) { return m[1] + " automatic check" + (m[1] === "1" ? "" : "s") + " failing"; }],
+  [/^([\d.,]+) sn$/, function (m) { return m[1] + " s"; }],
+  [/^(\d+)\. bitirdi$/, function (m) { return ord(Number(m[1])) + " to finish"; }],
+  [/^En az (\d+) yeni test yazdı$/, function (m) { return "Wrote at least " + m[1] + " new test" + (m[1] === "1" ? "" : "s"); }],
+  [/^Hata: (.*)$/, function (m) { return "Error: " + m[1]; }],
+  [/^Oturum sonuç vermeden kapandı\.(.*)$/, function (m) { return "The session closed without a result." + m[1]; }],
+  [/^Başlangıç noktası hazırlanıyor \((.*?), .*\)$/, function (m) { return "Preparing the baseline (" + m[1] + "; the first run can take a few minutes)"; }],
+  [/^(\w+) için temiz kopya hazırlanıyor$/, function (m) { return "Preparing a clean copy for " + m[1]; }],
+  [/^ANTHROPIC_API_KEY ortamında/, function () { return "ANTHROPIC_API_KEY is set in the environment. The runner does not pass it to the sessions; your subscription is used."; }],
+  [/^Git dalı bulunamadı/, function (m) { return "Git branch not found. Put the runner folder inside the project or set REPO and BASE_REF."; }]
+];
+function T(s) {
+  if (LANG !== "en" || s === null || s === undefined) return s;
+  s = String(s);
+  if (Object.prototype.hasOwnProperty.call(EN, s)) return EN[s];
+  for (var i = 0; i < RULES.length; i++) { var m = s.match(RULES[i][0]); if (m) return RULES[i][1](m); }
+  if (s.indexOf("; ") > 0) return s.split("; ").map(T).join("; ");
+  return s;
+}
+
+var STATIC_EN = {
+  "Modeller ne yanıt verdi?": "What did the models reply?",
+  "Aynı prompt, üç model": "Same prompt, three models",
+  "Haiku 5.5, Sonnet 5.5 ve Opus 5.5 aynı görevi aynı anda alır. Senaryoyu seç, çalıştır, hız, maliyet ve kaliteyi birlikte karşılaştır.": "Haiku 5.5, Sonnet 5.5 and Opus 5.5 receive the same task at the same time. Pick a scenario, run it, and compare speed, cost and quality together.",
+  "Üç modele gönderilen prompt": "Prompt sent to the three models", "Hız": "Speed", "Sıfırla": "Reset", "1× gerçek hız": "1× real speed", "6× hızlı": "6× fast", "20× çok hızlı": "20× very fast",
+  "Kalite karşılaştırması": "Quality comparison", "Karşılaştırma": "Comparison", "Bu senaryoda kazanan": "Winner in this scenario", "Karşılaştırmayı göster": "Show comparison", "Kapat": "Close"
+};
+var FOOT_TR = null;
+var FOOT_EN_SIM = "<b>Real:</b> model names and API prices (per million tokens: Haiku 5.5 $0.10 / $0.50, Sonnet 5.5 $2 / $10, Opus 5.5 $4 / $20; for Haiku, prompts up to 100K tokens). <b>Simulated:</b> durations, token counts, files, tests and quality scores. This page must not be presented as a real measurement. With a Pro subscription this API cost is not billed; the cost row only compares model prices.";
+var FOOT_REAL_TR = "<b>Ölçülen:</b> süre ve token (Claude Code'un olay akışından), dosya ve satır sayısı (git farkı), testler ve kontroller (çalıştırma sonrası bağımsız koşturulur). <b>Maliyet:</b> Claude Code'un bildirdiği API karşılığı tahmindir; Pro aboneliğinde bu ücret ödenmez. Sonuçlar tek çalıştırmaya aittir ve modelin o anki davranışına göre değişebilir.";
+var FOOT_REAL_EN = "<b>Measured:</b> time and tokens (from Claude Code's event stream), files and lines (git diff), tests and checks (run independently after the session ends). <b>Cost:</b> an estimate of the API equivalent reported by Claude Code; it is not billed on a Pro subscription. Results belong to a single run and can vary with the model's behavior at that moment.";
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i]"), function (el) {
+    if (!el.getAttribute("data-tr")) el.setAttribute("data-tr", el.textContent);
+    var tr = el.getAttribute("data-tr");
+    el.textContent = LANG === "en" ? (STATIC_EN[tr] || tr) : tr;
+  });
+  $("langTR").setAttribute("aria-pressed", String(LANG === "tr")); $("langEN").setAttribute("aria-pressed", String(LANG === "en"));
+  if (FOOT_TR === null) FOOT_TR = $("foot").innerHTML;
+  $("foot").innerHTML = MODE === "sim" ? L(FOOT_TR, FOOT_EN_SIM) : L(FOOT_REAL_TR, FOOT_REAL_EN);
+  document.title = L("Aynı prompt, üç model", "Same prompt, three models");
+}
+function setLang(l) {
+  if (l === LANG || running) return;
+  LANG = l; try { localStorage.setItem("lang", l); } catch (e) {}
+  relang();
+}
+function relang() {
+  applyStatic(); buildModes();
+  if (MODE === "sim" || !MODELS || !MODELS[0] || !MODELS[0].events.length) { setScenario(cur); }
+  else { var keep = promptEl.value; reset(); promptEl.value = keep; }
+  goBtn.textContent = goLabel();
+}
+function goLabel() { return MODE === "live" ? L("Üçünü gerçekten çalıştır", "Run all three for real") : (MODE === "replay" ? L("Kaydı oynat", "Play the recording") : L("Üçünü birlikte çalıştır", "Run all three together")); }
+/* ===== yardımcılar ===== */
+function n(v, d) { return Number(v).toLocaleString(LANG === "en" ? "en-US" : "tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function fmtT(s) { var m = Math.floor(s / 60), r = s - m * 60; return m + ":" + (r < 10 ? "0" : "") + r.toFixed(1); }
+function cost(m) { if (m.real && typeof m.costUsd === "number") return m.costUsd; return m.inTok * m.price.inp / 1e6 + m.outTok * m.price.out / 1e6; }
+function money(v) { return "$" + (v < 0.01 ? n(v, 4) : n(v, 3)); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function avg(m) { var t = 0; CRITERIA.forEach(function (c) { t += m.quality[c[0]]; }); return t / CRITERIA.length; }
+function qualifies(m) { if (m.real) return m.checks.length > 0 && m.checks.every(function (c) { return c.ok; }); return m.passed === m.totalTests && avg(m) >= THRESH; }
+function failText(m) {
+  if (m.real) { var f = m.checks.filter(function (c) { return !c.ok; }).length; return f + " otomatik kontrol kaldı"; }
+  return m.passed < m.totalTests ? (m.totalTests - m.passed) + " test kırık" : L("kalite ", "quality ") + n(avg(m), 1);
+}
+function winner() {
+  var w = null;
+  MODELS.forEach(function (m) { if (qualifies(m) && (!w || cost(m) < cost(w))) w = m; });
+  return w;
+}
+
+SCENARIOS.forEach(function (sc) {
+  sc.models.forEach(function (m) {
+    var b = BASE[m.id];
+    m.name = b.name; m.api = b.api; m.color = b.color; m.effort = b.effort; m.price = b.price;
+  });
+});
+
+/* ===== durum ===== */
+var cur = 0, MODELS = SCENARIOS[0].models;
+var simT = 0, running = false, paused = false, last = null, finished = false, raf = 0, drawn = {}, rankCount = 0;
+var $ = function (id) { return document.getElementById(id); };
+var panelsEl = $("panels"), tbl = $("tbl"), sumEl = $("sum"), qgrid = $("qgrid");
+var goBtn = $("go"), pauseBtn = $("pause"), resetBtn = $("reset"), speedSel = $("speed"), promptEl = $("prompt");
+
+function buildScen() {
+  $("scen").innerHTML = SCENARIOS.map(function (sc, i) {
+    return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === cur) + '"><b>' + T(sc.tab) + '</b><span>' + T(sc.desc) + '</span></button>';
+  }).join("");
+  Array.prototype.forEach.call($("scen").querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () { setScenario(Number(b.getAttribute("data-i"))); });
+  });
+}
+
+function buildPanels() {
+  panelsEl.innerHTML = MODELS.map(function (m) {
+    return '<article class="card panel" id="p-' + m.id + '" style="--c:' + m.color + '">' +
+      '<div class="panel-h"><div><h2>' + m.name + '</h2><div class="mid">' + m.api + ' · effort ' + m.effort + '</div></div>' +
+      '<div class="chips"><span class="chip" id="chip-' + m.id + '">' + T("Bekliyor") + '</span></div></div>' +
+      '<div class="steps" id="steps-' + m.id + '">' + STEPS.map(function (s) { return '<div class="step">' + T(s) + '</div>'; }).join("") + '</div>' +
+      '<div class="bar"><i id="bar-' + m.id + '"></i></div>' +
+      '<div class="kpis">' +
+        '<div class="kpi"><span>' + T('Süre') + '</span><b id="t-' + m.id + '">0:00.0</b></div>' +
+        '<div class="kpi"><span>' + T('Çıktı token') + '</span><b id="o-' + m.id + '">0</b></div>' +
+        '<div class="kpi"><span>' + T('API maliyeti') + '</span><b id="c-' + m.id + '">$0,000</b></div>' +
+      '</div>' +
+      '<div class="log" id="log-' + m.id + '" role="log" aria-label="' + m.name + ' ' + L('çalışma günlüğü', 'work log') + '"><div class="idle">' + L('Başlamak için "' + goLabel() + '" düğmesine bas.', 'Press "' + goLabel() + '" to start.') + '</div></div>' +
+    '</article>';
+  }).join("");
+}
+
+function buildQuality() {
+  var h = '<div class="qh">' + L('Ölçüt', 'Criterion') + '</div>' + MODELS.map(function (m) { return '<div class="qh m-' + m.id + '">' + m.name + '</div>'; }).join("");
+  CRITERIA.forEach(function (c) {
+    h += '<div class="qlab">' + T(c[1]) + '</div>' + MODELS.map(function (m) {
+      return '<div style="--c:' + m.color + '"><div class="qbar"><span class="track"><i id="q-' + c[0] + '-' + m.id + '"></i></span><b id="qv-' + c[0] + '-' + m.id + '">—</b></div></div>';
+    }).join("");
+  });
+  h += '<div class="qlab qavg"><b>' + L('Ortalama', 'Average') + '</b></div>' + MODELS.map(function (m) {
+    return '<div class="qavg" style="--c:' + m.color + '"><div class="qbar"><span class="track"><i id="q-avg-' + m.id + '"></i></span><b id="qv-avg-' + m.id + '">—</b></div><div class="qverdict" id="qverdict-' + m.id + '"></div></div>';
+  }).join("");
+  qgrid.innerHTML = h;
+  $("qnote").textContent = MODE === "sim"
+    ? L("Puanlar simülasyondur (5 üzerinden). Eşik 4,0: bir model ancak tüm testleri geçer ve ortalaması 4,0 ya da üzerindeyse eşiği geçmiş sayılır.", "Scores are simulated (out of 5). Bar is 4.0: a model passes the bar only if it passes all tests and averages 4.0 or higher.")
+    : L("Puanlar insan yorumu değil, kodun kendisine uygulanan otomatik kontrollerdir (testler, çalışan uygulamaya atılan istekler, dosya kontrolleri). Eşik: tüm kontroller geçmeli.", "Scores are not human judgment; they come from automatic checks applied to the code itself (tests, requests sent to the running app, file checks). Bar: every check must pass.");
+}
+
+function buildTable() {
+  var head = '<thead><tr><th scope="col">' + L('Ölçüt', 'Criterion') + '</th>' + MODELS.map(function (m) {
+    return '<th scope="col" class="m-' + m.id + '" id="th-' + m.id + '">' + m.name + '<small>' + m.api + '</small></th>';
+  }).join("") + '</tr></thead>';
+  var body = ROWS.map(function (r, i) {
+    if (r.grp) return '<tr class="grp"><td colspan="4">' + T(r.grp) + '</td></tr>';
+    var tag = (r.real || MODE !== 'sim') ? '<em class="real">' + (r.label.indexOf('Maliyet') === 0 ? L('tahmin', 'estimate') : (r.real ? L('gerçek', 'real') : L('ölçüldü', 'measured'))) + '</em>' : '<em>sim.</em>';
+    return '<tr><td class="lab">' + T(r.label) + tag + '</td>' + MODELS.map(function (m) {
+      return '<td class="val na" id="v-' + i + '-' + m.id + '" style="--c:' + m.color + '">—</td>';
+    }).join("") + '</tr>';
+  }).join("");
+  tbl.innerHTML = head + '<tbody>' + body + '</tbody>';
+  ROWS.forEach(function (r, i) {
+    if (!r.always) return;
+    MODELS.forEach(function (m) { var el = $("v-" + i + "-" + m.id); el.textContent = r.get(m); el.classList.remove("na"); });
+  });
+}
+
+/* ===== Modeller ne yanıt verdi: modelin kendi son yanıtı + sayılar ===== */
+var TOOL_RE = /^(Read|Glob|Grep|Bash:|Write|Update|Create|Edit|Hata:|npm |node |cd |Bitti|Oturum|Zaman)/;
+function lastAnswer(m) {
+  var ev = m.events || [];
+  for (var i = ev.length - 1; i >= 0; i--) {
+    var e = ev[i];
+    if ((e[2] === "info" || e[2] === "plan") && e[3] && !TOOL_RE.test(String(e[3]).trim())) return String(e[3]).replace(/**/g, "");
+  }
+  return "";
+}
+function firstPlan(m) {
+  var ev = m.events || [];
+  for (var i = 0; i < ev.length; i++) if (ev[i][2] === "plan" && ev[i][3]) return String(ev[i][3]).replace(/**/g, "");
+  return "";
+}
+function answersPlaceholder() {
+  $("anote").textContent = L("Çalıştırma bittiğinde burada her modelin kendi yazdığı son yanıt ve yaptığı işin sayıları görünür.", "When the run finishes, each model's own final reply and the numbers of its work appear here.");
+  $("agrid").innerHTML = "";
+}
+function fillAnswers() {
+  $("anote").textContent = MODE === "sim"
+    ? L("SİMÜLASYON: yanıtlar örnek veridir, gerçek model çıktısı değildir.", "SIMULATION: replies are sample data, not real model output.")
+    : L("Modelin oturum sonunda kendi yazdığı yanıt (kayıtta en fazla 200 karakter saklanır) ve çalıştırma sonrası bağımsız ölçülen sayılar.", "The reply each model wrote at the end of its session (recordings keep up to 200 characters) and numbers measured independently after the run.");
+  $("agrid").innerHTML = MODELS.map(function (m) {
+    var said = lastAnswer(m), li = [];
+    if (m.files !== undefined) li.push(m.files + L(" dosya değişti", " files changed") + (m.added !== undefined ? ", +" + m.added + " / −" + m.deleted + L(" satır", " lines") : ""));
+    if (m.totalTests !== undefined) li.push(m.passed + "/" + m.totalTests + L(" test geçti", " tests passed") + (m.newTests !== undefined ? ", " + m.newTests + L(" yeni test", " new tests") : ""));
+    if (m.real && m.checks && m.checks.length) li.push(m.checks.filter(function (c) { return c.ok; }).length + "/" + m.checks.length + L(" otomatik kontrol geçti", " automatic checks passed"));
+    if (m.real && m.checks) m.checks.filter(function (c) { return !c.ok; }).slice(0, 3).forEach(function (c) { li.push(L("kaldı: ", "failed: ") + T(c.label)); });
+    li.push(fmtT(m.dur) + " · " + money(cost(m)) + (m.outTok !== undefined ? " · " + n(m.outTok, 0) + L(" çıktı token", " output tokens") : ""));
+    return '<article class="acard" style="--c:' + m.color + '"><h3>' + esc(m.name) + '</h3>' +
+      (said ? '<p class="said"><em>' + L("Son yanıt", "Final reply") + '</em>' + esc(said) + '</p>' : '<p class="said"><em>' + L("Son yanıt", "Final reply") + '</em>' + L("(kayıtta metin yanıt yok)", "(no text reply in the recording)") + '</p>') +
+      '<ul>' + li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></article>';
+  }).join("");
+}
+function summaryPlaceholder() {
+  sumEl.innerHTML = '<div class="sumc" style="grid-column:1/-1"><span>' + L('Sonuç özeti', 'Result summary') + '</span><b>' + L('Çalıştırma bittiğinde burada her modelin süresi, maliyeti, test ve kalite sayıları görünür.', 'When the run finishes, the time, cost, test and quality numbers of every model appear here.') + '</b></div>';
+}
+
+function stateAt(m, t) {
+  var tt = Math.min(t, m.dur), step = -1, shown = 0;
+  for (var i = 0; i < m.events.length; i++) {
+    if (m.events[i][0] <= tt) { shown = i + 1; if (m.events[i][1] >= 0) step = m.events[i][1]; }
+  }
+  var inT = m.inTok * Math.min(1, tt / (m.dur * 0.12));
+  var outT = m.outTok * (tt / m.dur);
+  var cst = inT * m.price.inp / 1e6 + outT * m.price.out / 1e6;
+  if (m.real) {
+    var si = 0, so = 0;
+    for (var j = 0; j < m.series.length; j++) { if (m.series[j][0] <= tt) { si = m.series[j][1]; so = m.series[j][2]; } }
+    outT = t >= m.dur ? m.outTok : so;
+    var frac = (m.inTok + m.outTok) ? (t >= m.dur ? 1 : (si + so) / (m.inTok + m.outTok)) : 0;
+    cst = typeof m.costUsd === "number" ? m.costUsd * Math.min(1, frac) : 0;
+  }
+  return { t: tt, step: step, shown: shown, outT: outT, done: t >= m.dur, cost: cst };
+}
+
+function render() {
+  MODELS.forEach(function (m) {
+    var s = stateAt(m, simT);
+    $("t-" + m.id).textContent = fmtT(s.t);
+    $("o-" + m.id).textContent = n(Math.round(s.outT), 0);
+    $("c-" + m.id).textContent = money(s.cost);
+    $("bar-" + m.id).style.width = (s.t / m.dur * 100).toFixed(1) + "%";
+    var stepEls = $("steps-" + m.id).children;
+    for (var i = 0; i < stepEls.length; i++) {
+      stepEls[i].className = "step" + (s.done ? " past" : (i < s.step ? " past" : (i === s.step ? " now" : "")));
+    }
+    if (s.done) stepEls[4].className = "step now";
+    var chip = $("chip-" + m.id);
+    if (s.done) {
+      if (!m.rank) { m.rank = ++rankCount; }
+      chip.textContent = T(m.rank + ". bitirdi"); chip.className = "chip done";
+    } else if (simT > 0) { chip.textContent = T("Çalışıyor"); chip.className = "chip run"; }
+    var log = $("log-" + m.id), have = drawn[m.id] || 0;
+    if (have === 0 && s.shown > 0) log.innerHTML = "";
+    for (var k = have; k < s.shown; k++) {
+      var e = m.events[k], d = document.createElement("div");
+      d.className = e[2];
+      d.textContent = "[" + fmtT(e[0]).slice(0, -2) + "] " + T(e[3]);
+      log.appendChild(d);
+    }
+    drawn[m.id] = s.shown;
+    if (s.shown > have) log.scrollTop = log.scrollHeight;
+  });
+}
+
+function tick(now) {
+  if (!running || paused) { last = null; return; }
+  if (last === null) last = now;
+  var dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  simT += dt * Number(speedSel.value);
+  render();
+  if (MODELS.every(function (m) { return simT >= m.dur; })) { finish(); return; }
+  raf = requestAnimationFrame(tick);
+}
+
+function finish() {
+  running = false; finished = true;
+  pauseBtn.disabled = true; goBtn.disabled = false; goBtn.textContent = L("Yeniden çalıştır", "Run again");
+  fillTable(); fillQuality(); fillSummary(); fillAnswers();
+}
+
+function fillTable() {
+  ROWS.forEach(function (r, i) {
+    if (r.grp || r.always) return;
+    var vals = MODELS.map(function (m) { return r.get(m); });
+    var best = null;
+    if (r.best) {
+      var nums = vals.filter(function (v) { return typeof v === "number"; });
+      var b = r.best === "min" ? Math.min.apply(null, nums) : Math.max.apply(null, nums);
+      if (!nums.every(function (v) { return v === b; })) best = b;
+    }
+    var maxV = typeof vals[0] === "number" ? Math.max.apply(null, vals) : 0;
+    MODELS.forEach(function (m, j) {
+      var el = $("v-" + i + "-" + m.id), v = vals[j], txt;
+      if (r.yn) { txt = T(v === "yes" ? "Evet" : "Hayır"); } else if (r.fmt) { txt = r.fmt(v); } else { txt = String(v); }
+      el.classList.remove("na");
+      el.innerHTML = esc(T(txt));
+      if (r.yn) el.classList.add(v === "yes" ? "yes" : "no");
+      if (r.tone) el.classList.add(r.tone(m));
+      if (best !== null && v === best) el.classList.add("best");
+      if (r.bar && maxV) {
+        var bar = document.createElement("i");
+        bar.className = "mini";
+        el.appendChild(bar);
+        requestAnimationFrame(function () { bar.style.width = (v / maxV * 100).toFixed(0) + "%"; });
+      }
+    });
+  });
+}
+
+function fillQuality() {
+  MODELS.forEach(function (m) {
+    CRITERIA.forEach(function (c) {
+      var v = m.quality[c[0]];
+      $("qv-" + c[0] + "-" + m.id).textContent = n(v, 1);
+      var bar = $("q-" + c[0] + "-" + m.id);
+      requestAnimationFrame(function () { bar.style.width = (v / 5 * 100).toFixed(0) + "%"; });
+    });
+    var a = avg(m);
+    $("qv-avg-" + m.id).textContent = n(a, 1);
+    var ab = $("q-avg-" + m.id);
+    requestAnimationFrame(function () { ab.style.width = (a / 5 * 100).toFixed(0) + "%"; });
+    var q = qualifies(m), v = $("qverdict-" + m.id);
+    v.textContent = q ? L("Eşiği geçti", "Passed the bar") : L("Eşiği geçemedi: ", "Missed the bar: ") + T(failText(m));
+    v.className = "qverdict " + (q ? "yes" : "no");
+  });
+}
+
+function pick(fn, dir) {
+  var b = MODELS[0];
+  MODELS.forEach(function (m) { if (dir === "min" ? fn(m) < fn(b) : fn(m) > fn(b)) b = m; });
+  return b;
+}
+function fillSummary() {
+  var cards = MODELS.map(function (m) {
+    var ch = m.real && m.checks && m.checks.length ? " · " + m.checks.filter(function (c) { return c.ok; }).length + "/" + m.checks.length + L(" kontrol", " checks") : "";
+    return [m.name, fmtT(m.dur) + " · " + money(cost(m)), m.passed + "/" + m.totalTests + L(" test", " tests") + ch + " · " + L("kalite ", "quality ") + n(avg(m), 1) + " / 5"];
+  });
+  sumEl.innerHTML = cards.map(function (c) {
+    return '<div class="sumc"><span>' + c[0] + '</span><b>' + c[1] + '</b><small>' + c[2] + '</small></div>';
+  }).join("");
+}
+
+function markWinner() {
+  var w = winner();
+  if (!w) return;
+  $("p-" + w.id).classList.add("win");
+  var chip = document.createElement("span");
+  chip.className = "chip win"; chip.textContent = L("Kazanan", "Winner");
+  $("chip-" + w.id).parentNode.insertBefore(chip, $("chip-" + w.id));
+  var th = $("th-" + w.id);
+  if (th) th.insertAdjacentHTML("afterbegin", "");
+  var tag = document.createElement("span"); tag.className = "wintag"; tag.textContent = L("Kazanan", "Winner");
+  th.firstChild.after(tag);
+}
+
+/* ===== kazanan penceresi ===== */
+var lastFocus = null;
+function openModal() {
+  var sc = SCENARIOS[cur], w = winner();
+  var dlg = $("dlg");
+  $("mscn").textContent = L("Senaryo: ", "Scenario: ") + T(sc.tab).replace(/^\d · /, "") + (MODE === "sim" ? L(" (simülasyon)", " (simulation)") : MODE === "live" ? L(" (canlı ölçüm)", " (live measurement)") : L(" (kayıttan oynatıldı, gerçek ölçüm)", " (replayed from a recording, real measurement)"));
+  $("foot-sim").textContent = MODE === "sim" ? L("Simülasyon sonucu. Kazanan, tüm testleri geçen ve kalite puanı 4,0 ve üzeri olan modeller arasında en ucuz olandır.", "Simulation result. The winner is the cheapest model among those that pass all tests with a quality score of 4.0 or higher.") : L("Gerçek ölçüm. Kazanan, tüm otomatik kontrolleri geçen modeller arasında en ucuz olandır. Sonuç tek bir çalıştırmaya aittir, tekrar çalıştırınca değişebilir.", "Real measurement. The winner is the cheapest model among those that pass all automatic checks. The result belongs to a single run and may change when run again.");
+  if (!w) {
+    dlg.style.setProperty("--c", "#f87171");
+    $("mt").textContent = L("Kazanan yok", "No winner");
+    $("mwhy").textContent = L("Hiçbir model eşiği geçemedi: her birinde en az bir otomatik kontrol kaldı.", "No model passed the bar: each one failed at least one check.");
+    $("mstats").innerHTML = ""; $("mothers").textContent = "";
+  } else {
+    dlg.style.setProperty("--c", w.color);
+    $("mt").textContent = w.name;
+    $("mwhy").textContent = MODE === "sim" ? T(sc.why) : L("Bu çalıştırmada tüm otomatik kontrolleri geçen modeller arasında en ucuz olan " + w.name + " oldu. Fark, aşağıdaki sayılardan okunur.", "In this run " + w.name + " was the cheapest model among those that passed every automatic check. The difference can be read from the numbers below.");
+    $("mstats").innerHTML =
+      '<div class="stat"><span>' + L('Maliyet', 'Cost') + '</span><b>' + money(cost(w)) + '</b></div>' +
+      '<div class="stat"><span>' + L('Süre', 'Time') + '</span><b>' + fmtT(w.dur) + '</b></div>' +
+      '<div class="stat"><span>' + L('Kalite', 'Quality') + '</span><b>' + n(avg(w), 1) + ' / 5</b></div>';
+    var q = MODELS.filter(function (m) { return m !== w && qualifies(m); });
+    var nq = MODELS.filter(function (m) { return !qualifies(m); });
+    var parts = [];
+    if (q.length) {
+      var exp = q.reduce(function (a, b) { return cost(b) > cost(a) ? b : a; });
+      var save = Math.round((1 - cost(w) / cost(exp)) * 100);
+      var spd = exp.dur / w.dur;
+      parts.push(L("Eşiği geçen diğer model" + (q.length > 1 ? "ler" : "") + ": " + q.map(function (m) { return m.name; }).join(", ") +
+        ". " + exp.name + "'a göre %" + save + " daha ucuz" + (spd >= 1.15 ? ", " + n(spd, 1) + " kat hızlı." : "."),
+        "Other model" + (q.length > 1 ? "s" : "") + " that passed the bar: " + q.map(function (m) { return m.name; }).join(", ") +
+        ". " + save + "% cheaper than " + exp.name + (spd >= 1.15 ? ", " + n(spd, 1) + "× faster." : ".")));
+    } else {
+      parts.push(L("Eşiği geçen tek model bu.", "This is the only model that passed the bar."));
+    }
+    nq.forEach(function (m) {
+      parts.push(m.name + ": " + T(failText(m)) + L(", eşiği geçemedi.", ", missed the bar."));
+    });
+    $("mothers").textContent = parts.join(" ");
+  }
+  lastFocus = document.activeElement;
+  $("modal").hidden = false;
+  $("mclose").focus();
+}
+function closeModal() {
+  $("modal").hidden = true;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$("mclose").addEventListener("click", closeModal);
+$("mtable").addEventListener("click", function () {
+  closeModal();
+  $("qgrid").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeModal(); });
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !$("modal").hidden) closeModal();
+  if (e.key === "Tab" && !$("modal").hidden) {
+    var f = [$("mtable"), $("mclose")], i = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }
+});
+
+/* ===== kontroller ===== */
+function reset() {
+  cancelAnimationFrame(raf);
+  simT = 0; running = false; paused = false; finished = false; last = null; drawn = {}; rankCount = 0;
+  MODELS.forEach(function (m) { delete m.rank; });
+  $("modal").hidden = true;
+  buildPanels(); buildQuality(); buildTable(); summaryPlaceholder(); answersPlaceholder();
+  goBtn.disabled = false; goBtn.textContent = goLabel();
+  pauseBtn.disabled = true; pauseBtn.textContent = L("Duraklat", "Pause");
+}
+function liveSc(i) { return LIVE && LIVE.scenarios ? LIVE.scenarios.filter(function (x) { return x.id === SCENARIOS[i].id; })[0] : null; }
+function setScenario(i) {
+  cur = i;
+  if (MODE === "sim") { MODELS = SCENARIOS[i].models; promptEl.value = SCENARIOS[i].prompt; speedSel.value = String(SCENARIOS[i].speed); }
+  else {
+    MODELS = placeholderModels();
+    var ls = liveSc(i);
+    if (MODE === "live" && ls) { promptEl.value = ls.prompt; $("checksNote").hidden = false; $("checksNote").textContent = L("Otomatik kontroller: tüm testler; en az yeni test; kapsam dışı dosya yok; ", "Automatic checks: all tests; minimum new tests; no out-of-scope files; ") + ls.checks.map(T).join("; ") + "."; }
+    else { promptEl.value = SCENARIOS[i].prompt; $("checksNote").hidden = true; }
+  }
+  buildScen(); reset();
+}
+function placeholderModels() {
+  return ["haiku", "sonnet", "opus"].map(function (id) { var b = BASE[id]; return { id: id, name: b.name, api: b.api, color: b.color, effort: b.effort, price: b.price, real: true, events: [], series: [], checks: [], dur: 1 }; });
+}
+
+goBtn.addEventListener("click", function () {
+  if (MODE === "live") { startLive(); return; }
+  if (MODE === "replay" && !MODELS[0].events.length) { return; }
+  if (running) return;
+  if (finished || simT > 0) reset();
+  running = true; paused = false; last = null;
+  goBtn.disabled = true; pauseBtn.disabled = false; pauseBtn.textContent = L("Duraklat", "Pause");
+  raf = requestAnimationFrame(tick);
+});
+pauseBtn.addEventListener("click", function () {
+  if (!running) return;
+  paused = !paused;
+  pauseBtn.textContent = paused ? L("Devam", "Resume") : L("Duraklat", "Pause");
+  if (!paused) { last = null; raf = requestAnimationFrame(tick); }
+});
+resetBtn.addEventListener("click", reset);
+
+
+/* ===== modlar, canlı çalıştırma, kayıt oynatma ===== */
+var BANNER = {
+  sim: [["SİMÜLASYON", "Süre, token, test ve kalite sonuçları örnek senaryolardır, gerçek ölçüm değildir. Fiyatlar Anthropic'in yayımladığı API fiyatlarıdır."], ["SIMULATION", "Durations, tokens, tests and quality results are example scenarios, not real measurements. Prices are Anthropic's published API prices."]],
+  live: [["GERÇEK ÇALIŞTIRMA", "Üç model bu bilgisayarda gerçekten Claude Code ile çalışır. Süre ve token ölçülür, testler ve kontroller çalıştırma bittikten sonra bağımsız olarak koşturulur. Pro limitinden harcar."], ["REAL RUN", "The three models really run through Claude Code on this computer. Time and tokens are measured; tests and checks are run independently after the session ends. This uses your Pro limit."]],
+  replay: [["GERÇEK ÇALIŞTIRMANIN KAYDI", "Daha önce gerçekten çalıştırılıp kaydedilmiş sonuçlar oynatılıyor. Sayılar o çalıştırmada ölçülenlerdir, bu sırada model çağrılmıyor."], ["RECORDING OF A REAL RUN", "Results from an earlier real run are being replayed. The numbers are what was measured in that run; no model is called now."]]
+};
+function buildModes() {
+  var defs = [["sim", L("Simülasyon", "Simulation"), L("Örnek veri, her yerde çalışır", "Example data, works anywhere")], ["live", L("Gerçek canlı", "Real, live"), LIVE ? L("Üç modeli şimdi çalıştır", "Run the three models now") : L("Yalnızca çalıştırıcı ile açılınca", "Only when opened via the runner")], ["replay", L("Kayıt oynat", "Play recording"), L("Gerçek çalıştırmanın kaydı", "Recording of a real run")]];
+  $("modes").innerHTML = defs.map(function (d) {
+    var dis = d[0] === "live" && !LIVE;
+    return '<button type="button" data-m="' + d[0] + '" aria-pressed="' + (MODE === d[0]) + '"' + (dis ? " disabled" : "") + '><b>' + d[1] + '</b><span>' + d[2] + '</span></button>';
+  }).join("");
+  Array.prototype.forEach.call($("modes").querySelectorAll("button"), function (b) { b.addEventListener("click", function () { setMode(b.getAttribute("data-m")); }); });
+  var bn = BANNER[MODE][LANG === "en" ? 1 : 0]; $("bannerB").textContent = bn[0]; $("bannerT").textContent = bn[1] + (MODE === "live" && LIVE && LIVE.mock ? L(" DİKKAT: sahte Claude ile deneme modu, sonuçlar gerçek değildir.", " WARNING: test mode with a fake Claude, results are not real.") : "");
+  $("banner").className = "banner" + (MODE === "sim" ? "" : " real");
+}
+function setMode(m) {
+  if (es) { es.close(); es = null; }
+  clearInterval(liveTimer);
+  MODE = m;
+  ROWS = m === "sim" ? ROWS_SIM : ROWS_REAL;
+  CRITERIA = m === "sim" ? CRITERIA_SIM : CRITERIA_REAL;
+  $("recBox").hidden = m !== "replay"; $("checksNote").hidden = true;
+  speedSel.disabled = m === "live";
+  if (m === "replay") { speedSel.value = "6"; loadRecList(); }
+  buildModes(); setScenario(cur);
+  applyStatic(); goBtn.textContent = goLabel();
+}
+function mapFirst(v) { return v === "yes" ? "yes" : "no"; }
+function fromRec(rec) {
+  var minNew = rec.scenario.minNewTests || 1;
+  return rec.models.map(function (r) {
+    var b = BASE[r.id], ch = r.checks || [];
+    var scen = ch.filter(function (c) { return ["tests", "newtests", "scope"].indexOf(c.id) < 0; });
+    var frac = scen.length ? scen.filter(function (c) { return c.ok; }).length / scen.length : 1;
+    var m = {
+      id: r.id, name: b.name, api: r.modelId || b.api, color: b.color, effort: rec.effort || b.effort, price: b.price, real: true,
+      dur: Math.max(r.dur, 0.1), ttft: r.ttft, inTok: r.inTok, outTok: r.outTok, costUsd: r.costUsd, files: r.files, added: r.added, deleted: r.deleted,
+      newTests: r.newTests, totalTests: r.totalTests, passed: r.passed, firstTry: mapFirst(r.firstTry), outOfScope: r.outOfScope,
+      selfFix: r.selfFix === "none" ? "yes" : r.selfFix, selfFixText: r.selfFixText, miss: r.miss, events: r.events || [], series: r.series || [], checks: ch, rank: r.rank,
+      quality: {
+        dogruluk: r.totalTests ? 5 * r.passed / r.totalTests : 0,
+        kapsam: 5 * frac,
+        okunur: 5 * Math.min(1, r.newTests / minNew),
+        disiplin: Math.max(0, 5 - r.outOfScope)
+      },
+      errorText: r.errorText
+    };
+    return m;
+  });
+}
+function recScIndex(rec) { for (var i = 0; i < SCENARIOS.length; i++) if (SCENARIOS[i].id === rec.scenario.id) return i; return cur; }
+function loadRecording(rec) {
+  if (!rec || !rec.models || !rec.scenario) { alert(T("Bu dosya geçerli bir kayıt değil.")); return; }
+  cur = recScIndex(rec); MODELS = fromRec(rec);
+  promptEl.value = rec.scenario.prompt;
+  buildScen(); reset();
+  $("checksNote").hidden = false;
+  $("checksNote").textContent = L("Kayıt: ", "Recording: ") + (rec.createdAt || "").replace("T", " ").slice(0, 16) + L(" · başlangıç dalı ", " · baseline branch ") + rec.baseRef + " · effort " + rec.effort + L(". Oynat'a bas.", ". Press Play.");
+}
+function loadRecList() {
+  var sel = $("recSel"); sel.innerHTML = '<option value="">' + L("Kayıt seç…", "Select a recording…") + '</option>';
+  if (!LIVE) return;
+  fetch("/api/recordings").then(function (r) { return r.json(); }).then(function (list) {
+    list.forEach(function (f) { var o = document.createElement("option"); o.value = f; o.textContent = f.replace(".json", ""); sel.appendChild(o); });
+    if (list.length) { sel.value = list[0]; sel.dispatchEvent(new Event("change")); }
+  }).catch(function () {});
+}
+$("recSel").addEventListener("change", function () {
+  var f = $("recSel").value; if (!f) return;
+  fetch("/api/recordings/" + encodeURIComponent(f)).then(function (r) { return r.json(); }).then(loadRecording).catch(function () { alert(T("Kayıt okunamadı.")); });
+});
+$("recFile").addEventListener("change", function () {
+  var f = $("recFile").files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () { try { loadRecording(JSON.parse(rd.result)); } catch (e) { alert(L("Dosya okunamadı: ", "Could not read the file: ") + e.message); } };
+  rd.readAsText(f);
+});
+
+var es = null, liveTimer = 0, liveT0 = 0, liveDone = {};
+function startLive() {
+  if (running) return;
+  var sc = SCENARIOS[cur];
+  reset();
+  running = true; goBtn.disabled = true; pauseBtn.disabled = true;
+  var stopBtn = pauseBtn; stopBtn.textContent = L("Durdur", "Stop"); stopBtn.disabled = false;
+  stopBtn.onclick = function () { fetch("/api/stop", { method: "POST" }); };
+  liveDone = {};
+  $("checksNote").hidden = false; $("checksNote").textContent = L("Hazırlanıyor… ilk seferde bağımlılıklar kurulur, birkaç dakika sürebilir.", "Preparing… dependencies are installed the first time, which can take a few minutes.");
+  es = new EventSource("/api/events");
+  es.onmessage = function (e) { onLive(JSON.parse(e.data)); };
+  fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenarioId: sc.id, prompt: promptEl.value }) })
+    .then(function (r) { if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || "Başlatılamadı"); }); })
+    .catch(function (err) { liveFail(err.message); });
+}
+function liveFail(msg) {
+  clearInterval(liveTimer); if (es) { es.close(); es = null; }
+  running = false; goBtn.disabled = false; pauseBtn.textContent = "Duraklat"; pauseBtn.disabled = true; pauseBtn.onclick = null;
+  $("checksNote").hidden = false; $("checksNote").textContent = L("Hata: ", "Error: ") + T(msg);
+}
+function liveLog(id, kind, text, t) {
+  var log = $("log-" + id), d = document.createElement("div");
+  if (log.querySelector(".idle")) log.innerHTML = "";
+  d.className = kind; d.textContent = "[" + fmtT(t).slice(0, -2) + "] " + T(text); log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+function onLive(ev) {
+  if (ev.type === "prepare") { $("checksNote").textContent = T(ev.msg) + "…"; return; }
+  if (ev.type === "warn") { $("checksNote").textContent = T(ev.msg); return; }
+  if (ev.type === "error") { liveFail(ev.msg); return; }
+  if (ev.type === "start") {
+    liveT0 = ev.t0; $("checksNote").textContent = L("Çalışıyor. Başlangıç: " + ev.baseRef + " dalı, " + ev.baselineTotal + " mevcut test.", "Running. Baseline: branch " + ev.baseRef + ", " + ev.baselineTotal + " existing tests.");
+    MODELS.forEach(function (m) { $("chip-" + m.id).textContent = T("Çalışıyor"); $("chip-" + m.id).className = "chip run"; });
+    liveTimer = setInterval(function () {
+      MODELS.forEach(function (m) { if (!liveDone[m.id]) $("t-" + m.id).textContent = fmtT((Date.now() - liveT0) / 1000); });
+    }, 200);
+    return;
+  }
+  if (ev.type === "ev") {
+    var id = ev.model, e = ev.ev, st = $("steps-" + id).children;
+    liveLog(id, e[2], e[3], e[0]);
+    for (var i = 0; i < st.length; i++) st[i].className = "step" + (i < e[1] ? " past" : (i === e[1] ? " now" : ""));
+    $("o-" + id).textContent = n(ev.outTok, 0);
+    return;
+  }
+  if (ev.type === "checking") { $("chip-" + ev.model).textContent = T("Kontrol ediliyor"); return; }
+  if (ev.type === "model_done") {
+    var r = ev.result; liveDone[r.id] = true;
+    $("t-" + r.id).textContent = fmtT(r.dur); $("o-" + r.id).textContent = n(r.outTok, 0);
+    $("c-" + r.id).textContent = typeof r.costUsd === "number" ? money(r.costUsd) : "—";
+    $("bar-" + r.id).style.width = "100%";
+    var stp = $("steps-" + r.id).children; for (var k = 0; k < stp.length; k++) stp[k].className = "step" + (k < 4 ? " past" : " now");
+    $("chip-" + r.id).textContent = T("Bitti"); $("chip-" + r.id).className = "chip done";
+    if (r.errorText) liveLog(r.id, "warn", r.errorText, r.dur);
+    return;
+  }
+  if (ev.type === "done") {
+    clearInterval(liveTimer); if (es) { es.close(); es = null; }
+    var rec = ev.recording; MODELS = fromRec(rec);
+    running = false; finished = true; pauseBtn.textContent = "Duraklat"; pauseBtn.disabled = true; pauseBtn.onclick = null;
+    goBtn.disabled = false; goBtn.textContent = L("Yeniden çalıştır", "Run again");
+    $("checksNote").textContent = L("Kaydedildi: recordings/" + ev.file + ". Sunumda 'Kayıt oynat' ile aynı sonucu tekrar gösterebilirsin.", "Saved: recordings/" + ev.file + ". In the presentation you can show the same result again with 'Play recording'.");
+    MODELS.forEach(function (m) {
+      var chip = $("chip-" + m.id); chip.textContent = T(m.rank + ". bitirdi"); chip.className = "chip done";
+      $("th-" + m.id) || 0;
+    });
+    buildTable(); buildQuality();
+    fillTable(); fillQuality(); fillSummary(); fillAnswers();
+  }
+}
+
+/* çalıştırıcıyla açıldıysa canlı mod etkinleşir */
+$("langTR").addEventListener("click", function () { setLang("tr"); });
+$("langEN").addEventListener("click", function () { setLang("en"); });
+applyStatic(); buildModes();
+fetch("/api/info").then(function (r) { return r.json(); }).then(function (j) { LIVE = j; buildModes(); applyStatic(); }).catch(function () { LIVE = null; });
+setScenario(0);
+</script>
+</body>
+</html>
