@@ -993,6 +993,7 @@ function setMode(m) {
   if (m === "replay") { speedSel.value = "6"; loadRecList(); }
   buildModes(); setScenario(cur);
   applyStatic(); goBtn.textContent = goLabel();
+  checkRunning();
 }
 function mapFirst(v) { return v === "yes" ? "yes" : "no"; }
 function fromRec(rec) {
@@ -1059,7 +1060,26 @@ function startLive() {
   es.onmessage = function (e) { onLive(JSON.parse(e.data)); };
   fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenarioId: sc.id, prompt: promptEl.value }) })
     .then(function (r) { if (!r.ok) return r.json().then(function (j) { throw new Error(j.error || "Başlatılamadı"); }); })
-    .catch(function (err) { liveFail(err.message); });
+    .catch(function (err) {
+      if (/Zaten bir çalıştırma/.test(err.message) && es) { $("checksNote").textContent = L("Zaten süren bir çalıştırma var: ona bağlanıldı, onu gösteriyorum.", "A run is already in progress: connected to it, showing it now."); return; }
+      liveFail(err.message);
+    });
+}
+/* Sayfa yenilense ya da Sıfırla'ya basılsa da süren çalıştırmayı yeniden göster (sunucu olay geçmişini baştan yollar). */
+function attachLive() {
+  if (running || MODE !== "live") return;
+  reset();
+  running = true; goBtn.disabled = true; pauseBtn.disabled = true;
+  var stopBtn = pauseBtn; stopBtn.textContent = L("Durdur", "Stop"); stopBtn.disabled = false;
+  stopBtn.onclick = function () { fetch("/api/stop", { method: "POST" }); };
+  liveDone = {};
+  $("checksNote").hidden = false; $("checksNote").textContent = L("Süren bir çalıştırmaya bağlanılıyor…", "Connecting to a run in progress…");
+  es = new EventSource("/api/events");
+  es.onmessage = function (e) { onLive(JSON.parse(e.data)); };
+}
+function checkRunning() {
+  if (MODE !== "live") return;
+  fetch("/api/info").then(function (r) { return r.json(); }).then(function (j) { if (j.running) attachLive(); }).catch(function () {});
 }
 function liveFail(msg) {
   clearInterval(liveTimer); if (es) { es.close(); es = null; }
@@ -1076,6 +1096,10 @@ function onLive(ev) {
   if (ev.type === "warn") { $("checksNote").textContent = T(ev.msg); return; }
   if (ev.type === "error") { liveFail(ev.msg); return; }
   if (ev.type === "start") {
+    if (ev.scenario) {
+      for (var si = 0; si < SCENARIOS.length; si++) if (SCENARIOS[si].id === ev.scenario.id && si !== cur) { cur = si; buildScen(); }
+      if (ev.scenario.prompt) promptEl.value = ev.scenario.prompt;
+    }
     liveT0 = ev.t0; $("checksNote").textContent = L("Çalışıyor. Başlangıç: " + ev.baseRef + " dalı, " + ev.baselineTotal + " mevcut test.", "Running. Baseline: branch " + ev.baseRef + ", " + ev.baselineTotal + " existing tests.");
     MODELS.forEach(function (m) { $("chip-" + m.id).textContent = T("Çalışıyor"); $("chip-" + m.id).className = "chip run"; });
     liveTimer = setInterval(function () {
