@@ -1,0 +1,2439 @@
+{
+  "version": 1,
+  "real": true,
+  "createdAt": "2026-12-08T20:45:37.778Z",
+  "baseRef": "origin/demo-a",
+  "baselineTotal": 10,
+  "effort": "medium",
+  "scenario": {
+    "id": "zor",
+    "title": "3 · Karmaşık, riskli iş",
+    "desc": "Veritabanı geçişi, geri alma, yarış koşulu (uzun sürer, limit harcar)",
+    "prompt": "Replace the JSON file storage in app/todoRepository.js with SQLite. Migrate the existing data without loss, keep every existing API response unchanged, make concurrent requests safe, add a rollback script, and add tests for the migration and for race conditions. Do not break the existing tests.",
+    "minNewTests": 4
+  },
+  "models": [
+    {
+      "id": "haiku",
+      "modelId": "claude-haiku-5-5",
+      "events": [
+        [
+          4,
+          0,
+          "plan",
+          "I'll start by looking at the repo layout and the current storage code."
+        ],
+        [
+          4.6,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          5.2,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          6.4,
+          0,
+          "fail",
+          "Hata: Exit code 1 097879e baseline ./.gitignore ./app/node_modules/.bin/mime ./app/node_modules/.bin/mime…"
+        ],
+        [
+          7.7,
+          0,
+          "plan",
+          "The repository is at `app/todoRepository.js`. Next I'll read the service, server, package manifest, tests, and OpenAPI spec."
+        ],
+        [
+          8.5,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          8.6,
+          0,
+          "fail",
+          "Hata: This command changes directory before running a version-control command, which can pick up untruste…"
+        ],
+        [
+          9,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          9,
+          0,
+          "fail",
+          "Hata: A variable in this command can't be checked before it runs"
+        ],
+        [
+          10.2,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          10.7,
+          0,
+          "run",
+          "Bash: cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun/run…"
+        ],
+        [
+          10.7,
+          0,
+          "fail",
+          "Hata: A variable in this command can't be checked before it runs"
+        ],
+        [
+          11.7,
+          0,
+          "info",
+          "Read(app/test/todos.test.js)"
+        ],
+        [
+          12,
+          0,
+          "info",
+          "Read(app/openapi.json)"
+        ],
+        [
+          47.2,
+          0,
+          "plan",
+          "The current code is read-modify-write over a whole JSON file. Next I'll check the Node version, decide the SQLite driver, and get a baseline test run."
+        ],
+        [
+          48,
+          2,
+          "run",
+          "cd \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/z…"
+        ],
+        [
+          48.1,
+          2,
+          "fail",
+          "Hata: This command uses shell operators that require approval for safety"
+        ],
+        [
+          51,
+          2,
+          "fail",
+          "Hata: Compound command changes working directory (Set-Location/Push-Location/Pop-Location/New-PSDrive) — …"
+        ],
+        [
+          52.6,
+          2,
+          "fail",
+          "Hata: This PowerShell command contains multiple operations. The following part requires approval: node --…"
+        ],
+        [
+          53.9,
+          2,
+          "fail",
+          "Hata: This PowerShell command contains multiple operations. The following part requires approval: node --…"
+        ],
+        [
+          54.1,
+          2,
+          "fail",
+          "Hata: This PowerShell command contains multiple operations. The following part requires approval: npm test"
+        ],
+        [
+          55,
+          2,
+          "run",
+          "Bash: node --version"
+        ],
+        [
+          56.9,
+          0,
+          "plan",
+          "Node v25.8.2 is installed, so the built-in `node:sqlite` module is available and I don't need a native dependency. Running the baseline tests now."
+        ],
+        [
+          57.3,
+          0,
+          "run",
+          "Bash: npm --prefix \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/r…"
+        ],
+        [
+          133.8,
+          0,
+          "plan",
+          "Baseline is 10/10 passing. Before I write anything, here are the constraints I found in the code: - **Node v25.8.2** ships `node:sqlite`, so there is no native dependency to install. - **Id semantics…"
+        ],
+        [
+          143.2,
+          1,
+          "edit",
+          "Write(app/todoRepository.js)"
+        ],
+        [
+          144.5,
+          1,
+          "info",
+          "Next, the service moves onto the transactional API. Validation order stays the same, including 404 before 400 on update."
+        ],
+        [
+          148.1,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          149.1,
+          1,
+          "info",
+          "I'll run the existing suite against the new code before adding anything."
+        ],
+        [
+          149.6,
+          1,
+          "run",
+          "Bash: npm --prefix \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/r…"
+        ],
+        [
+          153.5,
+          1,
+          "info",
+          "All 10 existing tests pass on SQLite. Next is the rollback script. It takes a write lock while it snapshots, backs up the current JSON, and writes atomically."
+        ],
+        [
+          156.8,
+          1,
+          "edit",
+          "Write(app/scripts/rollback-to-json.js)"
+        ],
+        [
+          158.3,
+          1,
+          "info",
+          "Now the test fixtures. A worker script runs in separate processes so the race tests exercise real cross-process contention."
+        ],
+        [
+          160.2,
+          1,
+          "edit",
+          "Write(app/test/fixtures/worker.js)"
+        ],
+        [
+          161.2,
+          1,
+          "info",
+          "Now the migration tests. They check the imported data, the untouched legacy file, the id continuity, one-shot behaviour, and that a bad record leaves no partial import."
+        ],
+        [
+          168.6,
+          1,
+          "edit",
+          "Write(app/test/migration.test.js)"
+        ],
+        [
+          170,
+          1,
+          "info",
+          "The last test leaks a database handle, which would break Windows cleanup, and its assertion is hard to read. I'll rewrite it."
+        ],
+        [
+          171.1,
+          1,
+          "edit",
+          "Update(app/test/migration.test.js)"
+        ],
+        [
+          173.5,
+          1,
+          "info",
+          "Next, the concurrency tests. The multi-process ones are the meaningful race tests, since in-process handlers are already serialized by Node's event loop."
+        ],
+        [
+          180,
+          1,
+          "edit",
+          "Write(app/test/concurrency.test.js)"
+        ],
+        [
+          182.1,
+          1,
+          "info",
+          "The inline `require` calls are sloppy, so I'll move that import to the top of the file."
+        ],
+        [
+          182.7,
+          1,
+          "edit",
+          "Update(app/test/concurrency.test.js)"
+        ],
+        [
+          183.4,
+          1,
+          "edit",
+          "Update(app/test/concurrency.test.js)"
+        ],
+        [
+          184,
+          1,
+          "edit",
+          "Update(app/test/concurrency.test.js)"
+        ],
+        [
+          184.6,
+          1,
+          "edit",
+          "Update(app/test/concurrency.test.js)"
+        ],
+        [
+          185.6,
+          1,
+          "info",
+          "Now the rollback tests. They cover the round trip, the backup of the existing JSON, and the refusal when there is no database."
+        ],
+        [
+          189.6,
+          1,
+          "edit",
+          "Write(app/test/rollback.test.js)"
+        ],
+        [
+          191.4,
+          1,
+          "info",
+          "In the rollback test I passed numeric ids to the service, but the HTTP layer always passes strings, and the text comparison would miss numbers. I'll switch to strings and then run the whole suite."
+        ],
+        [
+          192.1,
+          1,
+          "edit",
+          "Update(app/test/rollback.test.js)"
+        ],
+        [
+          192.6,
+          1,
+          "run",
+          "Bash: npm --prefix \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/r…"
+        ],
+        [
+          202.6,
+          1,
+          "info",
+          "The failure is real and useful. Several processes opening a brand-new database at once fail when they switch it to WAL, because `busy_timeout` does not cover that PRAGMA. I'll make the switch check t…"
+        ],
+        [
+          204.6,
+          1,
+          "edit",
+          "Update(app/todoRepository.js)"
+        ],
+        [
+          205.6,
+          1,
+          "info",
+          "I'll run the full suite three times to check for flakiness, since the race tests depend on timing."
+        ],
+        [
+          206.2,
+          1,
+          "run",
+          "Bash: for i in 1 2 3; do npm --prefix \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scr…"
+        ],
+        [
+          206.2,
+          1,
+          "fail",
+          "Hata: This Bash command contains multiple operations. The following part requires approval: grep -E \"^ℹ (…"
+        ],
+        [
+          207.6,
+          1,
+          "run",
+          "Bash: npm --prefix \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/r…"
+        ],
+        [
+          208.1,
+          1,
+          "run",
+          "Bash: npm --prefix \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/r…"
+        ],
+        [
+          208.5,
+          1,
+          "run",
+          "Bash: npm --prefix \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/r…"
+        ],
+        [
+          228.6,
+          1,
+          "info",
+          "All 28 pass on three runs. Passing alone doesn't prove the race tests can catch a race, so next I'll temporarily downgrade the write transaction to `BEGIN DEFERRED` and confirm they fail."
+        ],
+        [
+          229.2,
+          1,
+          "edit",
+          "Update(app/todoRepository.js)"
+        ],
+        [
+          229.8,
+          1,
+          "run",
+          "Bash: npm --prefix \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/r…"
+        ],
+        [
+          236.1,
+          1,
+          "info",
+          "With `BEGIN DEFERRED`, the two cross-process write tests fail, so they do detect the race. Restoring `BEGIN IMMEDIATE` now."
+        ],
+        [
+          236.8,
+          1,
+          "edit",
+          "Update(app/todoRepository.js)"
+        ],
+        [
+          237.3,
+          1,
+          "run",
+          "Bash: npm --prefix \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/r…"
+        ],
+        [
+          248.2,
+          1,
+          "info",
+          "The suite is back to 28/28. Next I'll check the claim that API responses are unchanged. I'll run the original HEAD code and the new code side by side on the same request sequence, including edge case…"
+        ],
+        [
+          249.3,
+          1,
+          "run",
+          "Bash: S=\"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad\"; R=\"$S/zipcheck2/real…"
+        ],
+        [
+          250.2,
+          1,
+          "fail",
+          "Hata: This Bash command contains multiple operations. The following parts require approval: mkdir -p C:/U…"
+        ],
+        [
+          251.9,
+          1,
+          "info",
+          "The sandbox won't approve compound commands, so I'll run the steps one at a time."
+        ],
+        [
+          252.6,
+          1,
+          "run",
+          "Bash: git -C \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/realrun…"
+        ],
+        [
+          252.6,
+          1,
+          "fail",
+          "Hata: This command requires approval"
+        ],
+        [
+          255.6,
+          1,
+          "info",
+          "Git commands are being blocked in this session, so I'll rebuild the original two files from the contents I read at the start. `server.js` and `openapi.json` are unchanged, so I can reuse them from th…"
+        ],
+        [
+          256.6,
+          1,
+          "edit",
+          "Write(C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/compare/old/todoRepository.js)"
+        ],
+        [
+          259.3,
+          1,
+          "edit",
+          "Write(C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/compare/old/todoService.js)"
+        ],
+        [
+          263.8,
+          1,
+          "edit",
+          "Write(C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/compare/old/server.js)"
+        ],
+        [
+          270.6,
+          1,
+          "info",
+          "Next is the comparison harness. It runs an identical request sequence against both apps, covering fresh and seeded-from-legacy stores, and diffs status, content type, and body. Only `createdAt` is no…"
+        ],
+        [
+          277.5,
+          1,
+          "edit",
+          "Write(C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/compare/run-compare.js)"
+        ],
+        [
+          279.2,
+          2,
+          "run",
+          "Bash: NODE_PATH=\"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/real…"
+        ],
+        [
+          279.2,
+          2,
+          "fail",
+          "Hata: This command requires approval"
+        ],
+        [
+          280.9,
+          2,
+          "fail",
+          "Hata: Command modifies environment variables"
+        ],
+        [
+          283.2,
+          2,
+          "info",
+          "The sandbox also blocks environment-variable changes. I'll set `NODE_PATH` inside the script so it can run as a plain `node` call."
+        ],
+        [
+          284,
+          1,
+          "edit",
+          "Update(C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/compare/run-compare.js)"
+        ],
+        [
+          284.3,
+          2,
+          "run",
+          "Bash: node \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/compare/run-compare…"
+        ],
+        [
+          287.6,
+          2,
+          "info",
+          "All 43 responses match in both the fresh and legacy-seeded runs, including error cases and id reuse. Next I'll add a `rollback` npm script and check the root `.gitignore` for the new data files."
+        ],
+        [
+          287.9,
+          2,
+          "info",
+          "Read(.gitignore)"
+        ],
+        [
+          288.5,
+          1,
+          "edit",
+          "Update(app/package.json)"
+        ],
+        [
+          292.7,
+          1,
+          "info",
+          "The root `.gitignore` already excludes `app/data/`, which covers the `.sqlite`, `-wal`, and `-shm` files. Final full test run, plus a check that no stray files were left in the repo:"
+        ],
+        [
+          293.2,
+          1,
+          "run",
+          "Bash: npm --prefix \"C:/Users/Pc/AppData/Local/Temp/claude/s/553994130482/scratchpad/zipcheck2/r…"
+        ],
+        [
+          293.6,
+          1,
+          "info",
+          "Glob(**/*)"
+        ],
+        [
+          307.6,
+          1,
+          "info",
+          "The todo store now runs on SQLite. All 28 tests pass: the 10 original tests, unchanged, and 18 new ones for migration, concurrency, and rollback. I did not commit anything; git commands were blocked …"
+        ],
+        [
+          308.3,
+          4,
+          "ok",
+          "Bitti."
+        ]
+      ],
+      "series": [
+        [
+          4,
+          27071,
+          7
+        ],
+        [
+          4.6,
+          27071,
+          7
+        ],
+        [
+          5.2,
+          27071,
+          7
+        ],
+        [
+          6.4,
+          27071,
+          7
+        ],
+        [
+          7.7,
+          57337,
+          10
+        ],
+        [
+          8.5,
+          57337,
+          10
+        ],
+        [
+          8.6,
+          57337,
+          10
+        ],
+        [
+          9,
+          57337,
+          10
+        ],
+        [
+          9,
+          57337,
+          10
+        ],
+        [
+          10.2,
+          88302,
+          27
+        ],
+        [
+          10.7,
+          88302,
+          27
+        ],
+        [
+          10.7,
+          88302,
+          27
+        ],
+        [
+          11.7,
+          121829,
+          43
+        ],
+        [
+          12,
+          121829,
+          43
+        ],
+        [
+          47.2,
+          158982,
+          46
+        ],
+        [
+          48,
+          158982,
+          46
+        ],
+        [
+          48.1,
+          158982,
+          46
+        ],
+        [
+          51,
+          203701,
+          66
+        ],
+        [
+          52.6,
+          248831,
+          72
+        ],
+        [
+          53.9,
+          294421,
+          77
+        ],
+        [
+          54.1,
+          294421,
+          77
+        ],
+        [
+          55,
+          340354,
+          80
+        ],
+        [
+          56.9,
+          386464,
+          84
+        ],
+        [
+          57.3,
+          386464,
+          84
+        ],
+        [
+          133.8,
+          433382,
+          90
+        ],
+        [
+          143.2,
+          433382,
+          90
+        ],
+        [
+          144.5,
+          500347,
+          93
+        ],
+        [
+          148.1,
+          500347,
+          93
+        ],
+        [
+          149.1,
+          568879,
+          101
+        ],
+        [
+          149.6,
+          568879,
+          101
+        ],
+        [
+          153.5,
+          637867,
+          109
+        ],
+        [
+          156.8,
+          637867,
+          109
+        ],
+        [
+          158.3,
+          708201,
+          112
+        ],
+        [
+          160.2,
+          708201,
+          112
+        ],
+        [
+          161.2,
+          779419,
+          120
+        ],
+        [
+          168.6,
+          779419,
+          120
+        ],
+        [
+          170,
+          853302,
+          126
+        ],
+        [
+          171.1,
+          853302,
+          126
+        ],
+        [
+          173.5,
+          927897,
+          129
+        ],
+        [
+          180,
+          927897,
+          129
+        ],
+        [
+          182.1,
+          1005185,
+          136
+        ],
+        [
+          182.7,
+          1005185,
+          136
+        ],
+        [
+          183.4,
+          1005185,
+          136
+        ],
+        [
+          184,
+          1005185,
+          136
+        ],
+        [
+          184.6,
+          1005185,
+          136
+        ],
+        [
+          185.6,
+          1084207,
+          143
+        ],
+        [
+          189.6,
+          1084207,
+          143
+        ],
+        [
+          191.4,
+          1164804,
+          151
+        ],
+        [
+          192.1,
+          1164804,
+          151
+        ],
+        [
+          192.6,
+          1164804,
+          151
+        ],
+        [
+          202.6,
+          1247591,
+          153
+        ],
+        [
+          204.6,
+          1247591,
+          153
+        ],
+        [
+          205.6,
+          1331961,
+          157
+        ],
+        [
+          206.2,
+          1331961,
+          157
+        ],
+        [
+          206.2,
+          1331961,
+          157
+        ],
+        [
+          207.6,
+          1416690,
+          173
+        ],
+        [
+          208.1,
+          1416690,
+          173
+        ],
+        [
+          208.5,
+          1416690,
+          173
+        ],
+        [
+          228.6,
+          1502364,
+          176
+        ],
+        [
+          229.2,
+          1502364,
+          176
+        ],
+        [
+          229.8,
+          1502364,
+          176
+        ],
+        [
+          236.1,
+          1589140,
+          181
+        ],
+        [
+          236.8,
+          1589140,
+          181
+        ],
+        [
+          237.3,
+          1589140,
+          181
+        ],
+        [
+          248.2,
+          1676684,
+          188
+        ],
+        [
+          249.3,
+          1676684,
+          188
+        ],
+        [
+          250.2,
+          1676684,
+          188
+        ],
+        [
+          251.9,
+          1765954,
+          196
+        ],
+        [
+          252.6,
+          1765954,
+          196
+        ],
+        [
+          252.6,
+          1765954,
+          196
+        ],
+        [
+          255.6,
+          1855695,
+          204
+        ],
+        [
+          256.6,
+          1855695,
+          204
+        ],
+        [
+          259.3,
+          1855695,
+          204
+        ],
+        [
+          263.8,
+          1947481,
+          212
+        ],
+        [
+          270.6,
+          2040513,
+          216
+        ],
+        [
+          277.5,
+          2040513,
+          216
+        ],
+        [
+          279.2,
+          2137269,
+          226
+        ],
+        [
+          279.2,
+          2137269,
+          226
+        ],
+        [
+          280.9,
+          2234355,
+          243
+        ],
+        [
+          283.2,
+          2331734,
+          246
+        ],
+        [
+          284,
+          2331734,
+          246
+        ],
+        [
+          284.3,
+          2331734,
+          246
+        ],
+        [
+          287.6,
+          2430445,
+          252
+        ],
+        [
+          287.9,
+          2430445,
+          252
+        ],
+        [
+          288.5,
+          2430445,
+          252
+        ],
+        [
+          292.7,
+          2529893,
+          260
+        ],
+        [
+          293.2,
+          2529893,
+          260
+        ],
+        [
+          293.6,
+          2529893,
+          260
+        ],
+        [
+          307.6,
+          2632299,
+          267
+        ],
+        [
+          308.3,
+          2632299,
+          267
+        ]
+      ],
+      "modelName": "claude-haiku-5-5",
+      "dur": 308.3,
+      "ttft": 4,
+      "inTok": 2632299,
+      "outTok": 58831,
+      "costUsd": 0.08261768000000001,
+      "turns": 54,
+      "denied": 13,
+      "errorText": "",
+      "exitCode": 0,
+      "changedFiles": [
+        "app/package.json",
+        "app/scripts/rollback-to-json.js",
+        "app/test/concurrency.test.js",
+        "app/test/fixtures/worker.js",
+        "app/test/migration.test.js",
+        "app/test/rollback.test.js",
+        "app/todoRepository.js",
+        "app/todoService.js"
+      ],
+      "files": 8,
+      "added": 681,
+      "deleted": 41,
+      "outOfScope": 0,
+      "totalTests": 28,
+      "passed": 28,
+      "newTests": 18,
+      "probeError": "",
+      "checks": [
+        {
+          "id": "tests",
+          "label": "Tüm testler geçti",
+          "ok": true
+        },
+        {
+          "id": "newtests",
+          "label": "En az 4 yeni test yazdı",
+          "ok": true
+        },
+        {
+          "id": "scope",
+          "label": "Kapsam dışı dosyaya dokunmadı",
+          "ok": true
+        },
+        {
+          "id": "api_create",
+          "label": "POST /todos hâlâ 201 (createApp(dosyaYolu) ile)",
+          "ok": true
+        },
+        {
+          "id": "api_list",
+          "label": "GET /todos hâlâ aynı biçimde",
+          "ok": true
+        },
+        {
+          "id": "api_update",
+          "label": "PUT /todos/:id hâlâ 200",
+          "ok": true
+        },
+        {
+          "id": "api_404",
+          "label": "Olmayan kayıt hâlâ 404",
+          "ok": true
+        },
+        {
+          "id": "api_delete",
+          "label": "DELETE /todos/:id hâlâ 204",
+          "ok": true
+        },
+        {
+          "id": "sqlite",
+          "label": "Kodda SQLite kullanılıyor",
+          "ok": true
+        },
+        {
+          "id": "rollback",
+          "label": "Geri alma (rollback) betiği var",
+          "ok": true
+        },
+        {
+          "id": "migration",
+          "label": "Veri taşıma (migration) kodu var",
+          "ok": true
+        },
+        {
+          "id": "racetest",
+          "label": "Yarış koşulu / eşzamanlılık testi var",
+          "ok": true
+        }
+      ],
+      "miss": "Yok",
+      "firstTry": "none",
+      "selfFix": "none",
+      "selfFixText": "Hata çıkmadı",
+      "rank": 2
+    },
+    {
+      "id": "sonnet",
+      "modelId": "claude-sonnet-5-5",
+      "events": [
+        [
+          5,
+          2,
+          "run",
+          "Bash: git ls-files | grep -v node_modules | head -50; cat package.json; cat app/todoRepository.…"
+        ],
+        [
+          7.8,
+          2,
+          "run",
+          "Bash: cd app; cat package.json todoService.js server.js; cat test/todos.test.js | head -60; ls;…"
+        ],
+        [
+          7.9,
+          2,
+          "fail",
+          "Hata: This Bash command contains multiple operations. The following part requires approval: head -60; ls;…"
+        ],
+        [
+          9.1,
+          2,
+          "run",
+          "Bash: cd app; cat package.json todoService.js server.js"
+        ],
+        [
+          9.6,
+          0,
+          "info",
+          "Read(app/test/todos.test.js)"
+        ],
+        [
+          48.3,
+          2,
+          "run",
+          "cd app && mkdir -p scripts && cat > todoRepository.js <<'EOF' const f…"
+        ],
+        [
+          48.4,
+          2,
+          "fail",
+          "Hata: Contains brace with quote character (expansion obfuscation)"
+        ],
+        [
+          60.3,
+          1,
+          "edit",
+          "Write(app/todoRepository.js)"
+        ],
+        [
+          63.9,
+          1,
+          "edit",
+          "Write(app/scripts/rollback.js)"
+        ],
+        [
+          74.3,
+          1,
+          "edit",
+          "Write(app/test/sqlite.test.js)"
+        ],
+        [
+          75.1,
+          1,
+          "info",
+          "Read(app/todoService.js)"
+        ],
+        [
+          76.7,
+          1,
+          "info",
+          "Rewriting the service to use the new repository API now (the earlier Python edit never ran)."
+        ],
+        [
+          77.3,
+          1,
+          "run",
+          "Bash: cd app && python -c \" s=open('todoService.js').read() a=s.index('function createTodoServi…"
+        ],
+        [
+          77.3,
+          1,
+          "fail",
+          "Hata: This Bash command contains multiple operations. The following part requires approval: python -c ' s…"
+        ],
+        [
+          78.2,
+          1,
+          "info",
+          "I'll do it with Edit instead."
+        ],
+        [
+          78.8,
+          1,
+          "info",
+          "Read(app/todoService.js)"
+        ],
+        [
+          83.3,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          84.1,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          84.9,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          85.7,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          86.8,
+          2,
+          "run",
+          "cd app && npm test 2>&1 | tail -40"
+        ],
+        [
+          87.1,
+          2,
+          "fail",
+          "Hata: Exit code 1 /usr/bin/bash: line 1: cd: app: No such file or directory"
+        ],
+        [
+          88,
+          2,
+          "run",
+          "npm test 2>&1 | tail -40"
+        ],
+        [
+          92.7,
+          2,
+          "fail",
+          "18 geçti, 1 kaldı"
+        ],
+        [
+          96.4,
+          2,
+          "run",
+          "Bash: sed -n 55,75p todoRepository.js"
+        ],
+        [
+          101.4,
+          2,
+          "run",
+          "Bash: python3 - <<'EOF' import re p='todoRepository.js' s=open(p).read() s=s.replace(\"\"\" const …"
+        ],
+        [
+          101.5,
+          2,
+          "fail",
+          "Hata: This Bash command contains multiple operations. The following part requires approval: python3 -"
+        ],
+        [
+          105,
+          3,
+          "edit",
+          "Update(app/todoRepository.js)"
+        ],
+        [
+          106,
+          3,
+          "edit",
+          "Update(app/todoRepository.js)"
+        ],
+        [
+          107,
+          3,
+          "edit",
+          "Update(app/todoRepository.js)"
+        ],
+        [
+          108.7,
+          3,
+          "edit",
+          "Update(app/todoRepository.js)"
+        ],
+        [
+          110.3,
+          2,
+          "run",
+          "npm test 2>&1 | grep -E \"^(✔|✖|ℹ (tests|pass|fail))|Error\" | head -40"
+        ],
+        [
+          114.3,
+          2,
+          "ok",
+          "18 geçti, 0 kaldı"
+        ],
+        [
+          121.6,
+          2,
+          "info",
+          "The todo storage now runs on SQLite, and all 18 tests pass: the 10 existing ones plus 8 new ones. I haven't run the real server against your actual `data/todos.json`, only the test suite. **Storage**…"
+        ],
+        [
+          122,
+          4,
+          "ok",
+          "Bitti."
+        ]
+      ],
+      "series": [
+        [
+          5,
+          26252,
+          21
+        ],
+        [
+          7.8,
+          52925,
+          37
+        ],
+        [
+          7.9,
+          52925,
+          37
+        ],
+        [
+          9.1,
+          79764,
+          53
+        ],
+        [
+          9.6,
+          79764,
+          53
+        ],
+        [
+          48.3,
+          110613,
+          61
+        ],
+        [
+          48.4,
+          110613,
+          61
+        ],
+        [
+          60.3,
+          148671,
+          64
+        ],
+        [
+          63.9,
+          148671,
+          64
+        ],
+        [
+          74.3,
+          148671,
+          64
+        ],
+        [
+          75.1,
+          148671,
+          64
+        ],
+        [
+          76.7,
+          193278,
+          114
+        ],
+        [
+          77.3,
+          193278,
+          114
+        ],
+        [
+          77.3,
+          193278,
+          114
+        ],
+        [
+          78.2,
+          238177,
+          148
+        ],
+        [
+          78.8,
+          238177,
+          148
+        ],
+        [
+          83.3,
+          284092,
+          151
+        ],
+        [
+          84.1,
+          284092,
+          151
+        ],
+        [
+          84.9,
+          284092,
+          151
+        ],
+        [
+          85.7,
+          284092,
+          151
+        ],
+        [
+          86.8,
+          331888,
+          167
+        ],
+        [
+          87.1,
+          331888,
+          167
+        ],
+        [
+          88,
+          379818,
+          184
+        ],
+        [
+          92.7,
+          379818,
+          184
+        ],
+        [
+          96.4,
+          428921,
+          189
+        ],
+        [
+          101.4,
+          478662,
+          192
+        ],
+        [
+          101.5,
+          478662,
+          192
+        ],
+        [
+          105,
+          529195,
+          195
+        ],
+        [
+          106,
+          529195,
+          195
+        ],
+        [
+          107,
+          529195,
+          195
+        ],
+        [
+          108.7,
+          529195,
+          195
+        ],
+        [
+          110.3,
+          581590,
+          198
+        ],
+        [
+          114.3,
+          581590,
+          198
+        ],
+        [
+          121.6,
+          634673,
+          904
+        ],
+        [
+          122,
+          634673,
+          904
+        ]
+      ],
+      "modelName": "claude-sonnet-5-5",
+      "dur": 122,
+      "ttft": 5,
+      "inTok": 634673,
+      "outTok": 18679,
+      "costUsd": 0.39831150000000004,
+      "turns": 25,
+      "denied": 4,
+      "errorText": "",
+      "exitCode": 0,
+      "changedFiles": [
+        "app/scripts/rollback.js",
+        "app/test/sqlite.test.js",
+        "app/todoRepository.js",
+        "app/todoService.js"
+      ],
+      "files": 4,
+      "added": 332,
+      "deleted": 34,
+      "outOfScope": 0,
+      "totalTests": 18,
+      "passed": 18,
+      "newTests": 8,
+      "probeError": "",
+      "checks": [
+        {
+          "id": "tests",
+          "label": "Tüm testler geçti",
+          "ok": true
+        },
+        {
+          "id": "newtests",
+          "label": "En az 4 yeni test yazdı",
+          "ok": true
+        },
+        {
+          "id": "scope",
+          "label": "Kapsam dışı dosyaya dokunmadı",
+          "ok": true
+        },
+        {
+          "id": "api_create",
+          "label": "POST /todos hâlâ 201 (createApp(dosyaYolu) ile)",
+          "ok": true
+        },
+        {
+          "id": "api_list",
+          "label": "GET /todos hâlâ aynı biçimde",
+          "ok": true
+        },
+        {
+          "id": "api_update",
+          "label": "PUT /todos/:id hâlâ 200",
+          "ok": true
+        },
+        {
+          "id": "api_404",
+          "label": "Olmayan kayıt hâlâ 404",
+          "ok": true
+        },
+        {
+          "id": "api_delete",
+          "label": "DELETE /todos/:id hâlâ 204",
+          "ok": true
+        },
+        {
+          "id": "sqlite",
+          "label": "Kodda SQLite kullanılıyor",
+          "ok": true
+        },
+        {
+          "id": "rollback",
+          "label": "Geri alma (rollback) betiği var",
+          "ok": true
+        },
+        {
+          "id": "migration",
+          "label": "Veri taşıma (migration) kodu var",
+          "ok": true
+        },
+        {
+          "id": "racetest",
+          "label": "Yarış koşulu / eşzamanlılık testi var",
+          "ok": true
+        }
+      ],
+      "miss": "Yok",
+      "firstTry": "no",
+      "selfFix": "yes",
+      "selfFixText": "Hatayı kendi düzeltti",
+      "rank": 1
+    },
+    {
+      "id": "opus",
+      "modelId": "claude-opus-5-5",
+      "events": [
+        [
+          4.8,
+          2,
+          "run",
+          "Bash: git ls-files; cat package.json; node --version; ls node_modules 2>/dev/null | head"
+        ],
+        [
+          8.3,
+          2,
+          "run",
+          "Bash: cd app; cat package.json .gitignore ../.gitignore todoRepository.js todoService.js server…"
+        ],
+        [
+          8.4,
+          2,
+          "fail",
+          "Hata: This Bash command contains multiple operations. The following part requires approval: cd app; cat p…"
+        ],
+        [
+          9.9,
+          0,
+          "info",
+          "Read(app/todoRepository.js)"
+        ],
+        [
+          10.7,
+          0,
+          "info",
+          "Read(app/todoService.js)"
+        ],
+        [
+          11.4,
+          0,
+          "info",
+          "Read(app/server.js)"
+        ],
+        [
+          12.3,
+          0,
+          "info",
+          "Read(app/test/todos.test.js)"
+        ],
+        [
+          13,
+          0,
+          "info",
+          "Read(app/package.json)"
+        ],
+        [
+          13.6,
+          0,
+          "info",
+          "Read(.gitignore)"
+        ],
+        [
+          42.3,
+          2,
+          "run",
+          "Bash: ls -la app app/data 2>&1 | head -30; node -e \"const {DatabaseSync}=require('node:sqlite')…"
+        ],
+        [
+          45,
+          2,
+          "run",
+          "cd app && npm test 2>&1 | tail -12"
+        ],
+        [
+          49,
+          2,
+          "ok",
+          "10 geçti, 0 kaldı"
+        ],
+        [
+          70.7,
+          0,
+          "plan",
+          "Baseline: all 10 existing tests pass. I'll use Node's built-in `node:sqlite`, so no new native dependency is needed. Next I'm checking one Windows file-locking detail that affects the design."
+        ],
+        [
+          72.6,
+          2,
+          "run",
+          "Bash: cd \"$TEMP\" && node -e \" const fs=require('fs'),os=require('os'),p=require('path');const {…"
+        ],
+        [
+          72.6,
+          2,
+          "fail",
+          "Hata: A variable in this command can't be checked before it runs"
+        ],
+        [
+          75.2,
+          2,
+          "run",
+          "Bash: node -e \" const fs=require('fs'),os=require('os'),p=require('path');const {DatabaseSync}=…"
+        ],
+        [
+          125.4,
+          1,
+          "edit",
+          "Write(app/db.js)"
+        ],
+        [
+          142.6,
+          1,
+          "edit",
+          "Write(app/migration.js)"
+        ],
+        [
+          148.2,
+          1,
+          "edit",
+          "Update(app/migration.js)"
+        ],
+        [
+          149.5,
+          1,
+          "edit",
+          "Update(app/migration.js)"
+        ],
+        [
+          150.5,
+          1,
+          "info",
+          "Now the repository and service."
+        ],
+        [
+          160.6,
+          1,
+          "edit",
+          "Write(app/todoRepository.js)"
+        ],
+        [
+          168.4,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          172.2,
+          1,
+          "edit",
+          "Update(app/server.js)"
+        ],
+        [
+          176.4,
+          1,
+          "edit",
+          "Write(app/scripts/cli.js)"
+        ],
+        [
+          178.9,
+          1,
+          "edit",
+          "Write(app/scripts/migrate-to-sqlite.js)"
+        ],
+        [
+          186.2,
+          1,
+          "edit",
+          "Write(app/scripts/rollback-to-json.js)"
+        ],
+        [
+          191.1,
+          1,
+          "edit",
+          "Update(app/scripts/rollback-to-json.js)"
+        ],
+        [
+          192.8,
+          1,
+          "edit",
+          "Update(app/package.json)"
+        ],
+        [
+          195.8,
+          2,
+          "run",
+          "node -e \"const {DatabaseSync}=require('node:sqlite');console.log('isT…"
+        ],
+        [
+          198.7,
+          2,
+          "ok",
+          "10 geçti, 0 kaldı"
+        ],
+        [
+          202.5,
+          1,
+          "edit",
+          "Update(app/db.js)"
+        ],
+        [
+          218.4,
+          1,
+          "info",
+          "Existing tests still pass on SQLite. Now writing the migration and race-condition tests, plus a worker script so the tests can run real multi-process contention."
+        ],
+        [
+          224,
+          1,
+          "edit",
+          "Write(app/test/helpers/worker.js)"
+        ],
+        [
+          229.1,
+          1,
+          "edit",
+          "Write(app/test/helpers/util.js)"
+        ],
+        [
+          231.9,
+          1,
+          "edit",
+          "Update(app/test/helpers/util.js)"
+        ],
+        [
+          258.4,
+          1,
+          "edit",
+          "Write(app/test/migration.test.js)"
+        ],
+        [
+          262.6,
+          1,
+          "run",
+          "Bash: sed -i 's/setup(undefined)/setup(null)/g; s/const original = legacy === undefined ? null/…"
+        ],
+        [
+          262.7,
+          1,
+          "fail",
+          "Hata: sed command requires approval (contains potentially dangerous operations)"
+        ],
+        [
+          264.7,
+          1,
+          "edit",
+          "Update(app/test/migration.test.js)"
+        ],
+        [
+          266,
+          1,
+          "edit",
+          "Update(app/test/migration.test.js)"
+        ],
+        [
+          279.1,
+          1,
+          "edit",
+          "Write(app/test/concurrency.test.js)"
+        ],
+        [
+          281.1,
+          2,
+          "run",
+          "npm test 2>&1 | grep -vE \"^\\s+(at |\\[)\" | grep -E \"✔|✖|ℹ|rror|expecte…"
+        ],
+        [
+          289.4,
+          2,
+          "fail",
+          "20 geçti, 5 kaldı"
+        ],
+        [
+          298.5,
+          3,
+          "edit",
+          "Update(app/db.js)"
+        ],
+        [
+          299.8,
+          3,
+          "edit",
+          "Update(app/db.js)"
+        ],
+        [
+          301,
+          3,
+          "edit",
+          "Update(app/migration.js)"
+        ],
+        [
+          302.5,
+          3,
+          "edit",
+          "Update(app/migration.js)"
+        ],
+        [
+          305,
+          3,
+          "edit",
+          "Update(app/test/migration.test.js)"
+        ],
+        [
+          308.5,
+          2,
+          "run",
+          "for i in 1 2 3 4 5; do npm test 2>&1 | grep -E \"^ℹ (pass|fail)|^✖ [a-…"
+        ],
+        [
+          308.5,
+          2,
+          "fail",
+          "Hata: This Bash command contains multiple operations. The following part requires approval: tr '\\n' ' '; …"
+        ],
+        [
+          310.9,
+          2,
+          "fail",
+          "Hata: Command contains script block that may execute arbitrary code"
+        ],
+        [
+          312.7,
+          2,
+          "run",
+          "npm test 2>&1 | grep -E \"^ℹ (pass|fail)|^✖ [a-z]|rror:\""
+        ],
+        [
+          313.6,
+          2,
+          "run",
+          "npm test 2>&1 | grep -E \"^ℹ (pass|fail)|^✖ [a-z]|rror:\""
+        ],
+        [
+          314.4,
+          2,
+          "run",
+          "npm test 2>&1 | grep -E \"^ℹ (pass|fail)|^✖ [a-z]|rror:\""
+        ],
+        [
+          320.6,
+          2,
+          "ok",
+          "25 geçti, 0 kaldı"
+        ],
+        [
+          327.9,
+          2,
+          "ok",
+          "25 geçti, 0 kaldı"
+        ],
+        [
+          335.3,
+          2,
+          "ok",
+          "25 geçti, 0 kaldı"
+        ],
+        [
+          339.4,
+          2,
+          "info",
+          "All 25 tests pass, three runs in a row. One last check: a differential comparison of the original JSON implementation (from git) against the new one, using the same request sequence."
+        ],
+        [
+          346.7,
+          2,
+          "run",
+          "Bash: mkdir -p .baseline && for f in server.js todoService.js todoRepository.js openapi.json; d…"
+        ],
+        [
+          346.8,
+          2,
+          "fail",
+          "Hata: Contains brace with quote character (expansion obfuscation)"
+        ],
+        [
+          354.6,
+          3,
+          "edit",
+          "Write(app/.baseline/diff.js)"
+        ],
+        [
+          355.8,
+          2,
+          "run",
+          "Bash: git show HEAD:app/server.js > .baseline/server.js && git show HEAD:app/todoService.js > .…"
+        ],
+        [
+          358.7,
+          2,
+          "info",
+          "Status codes, content types and bodies match the original across 18 requests, including error cases and legacy extra fields. Cleaning up the temporary comparison files:"
+        ],
+        [
+          359.2,
+          2,
+          "run",
+          "Bash: rm -r .baseline && git status --short"
+        ],
+        [
+          372.2,
+          2,
+          "info",
+          "Storage is now SQLite. All 25 tests pass (the 10 original ones, unmodified, plus 15 new ones), three full runs in a row. I haven't committed anything. **How it works** - **No new dependency:** it use…"
+        ],
+        [
+          372.7,
+          4,
+          "ok",
+          "Bitti."
+        ]
+      ],
+      "series": [
+        [
+          4.8,
+          26322,
+          5
+        ],
+        [
+          8.3,
+          52880,
+          21
+        ],
+        [
+          8.4,
+          52880,
+          21
+        ],
+        [
+          9.9,
+          79702,
+          37
+        ],
+        [
+          10.7,
+          79702,
+          37
+        ],
+        [
+          11.4,
+          79702,
+          37
+        ],
+        [
+          12.3,
+          79702,
+          37
+        ],
+        [
+          13,
+          79702,
+          37
+        ],
+        [
+          13.6,
+          79702,
+          37
+        ],
+        [
+          42.3,
+          111636,
+          45
+        ],
+        [
+          45,
+          146915,
+          48
+        ],
+        [
+          49,
+          146915,
+          48
+        ],
+        [
+          70.7,
+          182802,
+          56
+        ],
+        [
+          72.6,
+          182802,
+          56
+        ],
+        [
+          72.6,
+          182802,
+          56
+        ],
+        [
+          75.2,
+          221146,
+          72
+        ],
+        [
+          125.4,
+          259813,
+          74
+        ],
+        [
+          142.6,
+          304034,
+          76
+        ],
+        [
+          148.2,
+          350714,
+          84
+        ],
+        [
+          149.5,
+          350714,
+          84
+        ],
+        [
+          150.5,
+          398426,
+          114
+        ],
+        [
+          160.6,
+          398426,
+          114
+        ],
+        [
+          168.4,
+          398426,
+          114
+        ],
+        [
+          172.2,
+          449118,
+          122
+        ],
+        [
+          176.4,
+          449118,
+          122
+        ],
+        [
+          178.9,
+          449118,
+          122
+        ],
+        [
+          186.2,
+          449118,
+          122
+        ],
+        [
+          191.1,
+          502835,
+          125
+        ],
+        [
+          192.8,
+          502835,
+          125
+        ],
+        [
+          195.8,
+          557725,
+          127
+        ],
+        [
+          198.7,
+          557725,
+          127
+        ],
+        [
+          202.5,
+          612966,
+          134
+        ],
+        [
+          218.4,
+          668716,
+          142
+        ],
+        [
+          224,
+          668716,
+          142
+        ],
+        [
+          229.1,
+          668716,
+          142
+        ],
+        [
+          231.9,
+          727842,
+          144
+        ],
+        [
+          258.4,
+          727842,
+          144
+        ],
+        [
+          262.6,
+          791311,
+          152
+        ],
+        [
+          262.7,
+          791311,
+          152
+        ],
+        [
+          264.7,
+          855267,
+          168
+        ],
+        [
+          266,
+          855267,
+          168
+        ],
+        [
+          279.1,
+          855267,
+          168
+        ],
+        [
+          281.1,
+          921973,
+          184
+        ],
+        [
+          289.4,
+          921973,
+          184
+        ],
+        [
+          298.5,
+          991106,
+          190
+        ],
+        [
+          299.8,
+          991106,
+          190
+        ],
+        [
+          301,
+          991106,
+          190
+        ],
+        [
+          302.5,
+          991106,
+          190
+        ],
+        [
+          305,
+          991106,
+          190
+        ],
+        [
+          308.5,
+          1063051,
+          198
+        ],
+        [
+          308.5,
+          1063051,
+          198
+        ],
+        [
+          310.9,
+          1135387,
+          222
+        ],
+        [
+          312.7,
+          1207992,
+          227
+        ],
+        [
+          313.6,
+          1207992,
+          227
+        ],
+        [
+          314.4,
+          1207992,
+          227
+        ],
+        [
+          320.6,
+          1207992,
+          227
+        ],
+        [
+          327.9,
+          1207992,
+          227
+        ],
+        [
+          335.3,
+          1207992,
+          227
+        ],
+        [
+          339.4,
+          1281189,
+          237
+        ],
+        [
+          346.7,
+          1281189,
+          237
+        ],
+        [
+          346.8,
+          1281189,
+          237
+        ],
+        [
+          354.6,
+          1355778,
+          241
+        ],
+        [
+          355.8,
+          1355778,
+          241
+        ],
+        [
+          358.7,
+          1431975,
+          311
+        ],
+        [
+          359.2,
+          1431975,
+          311
+        ],
+        [
+          372.2,
+          1508435,
+          317
+        ],
+        [
+          372.7,
+          1508435,
+          317
+        ]
+      ],
+      "modelName": "claude-opus-5-5",
+      "dur": 372.7,
+      "ttft": 4.8,
+      "inTok": 1508435,
+      "outTok": 39022,
+      "costUsd": 1.5606747999999997,
+      "turns": 50,
+      "denied": 6,
+      "errorText": "",
+      "exitCode": 0,
+      "changedFiles": [
+        "app/db.js",
+        "app/migration.js",
+        "app/package.json",
+        "app/scripts/cli.js",
+        "app/scripts/migrate-to-sqlite.js",
+        "app/scripts/rollback-to-json.js",
+        "app/server.js",
+        "app/test/concurrency.test.js",
+        "app/test/helpers/util.js",
+        "app/test/helpers/worker.js",
+        "app/test/migration.test.js",
+        "app/todoRepository.js",
+        "app/todoService.js"
+      ],
+      "files": 13,
+      "added": 838,
+      "deleted": 46,
+      "outOfScope": 0,
+      "totalTests": 25,
+      "passed": 25,
+      "newTests": 15,
+      "probeError": "",
+      "checks": [
+        {
+          "id": "tests",
+          "label": "Tüm testler geçti",
+          "ok": true
+        },
+        {
+          "id": "newtests",
+          "label": "En az 4 yeni test yazdı",
+          "ok": true
+        },
+        {
+          "id": "scope",
+          "label": "Kapsam dışı dosyaya dokunmadı",
+          "ok": true
+        },
+        {
+          "id": "api_create",
+          "label": "POST /todos hâlâ 201 (createApp(dosyaYolu) ile)",
+          "ok": true
+        },
+        {
+          "id": "api_list",
+          "label": "GET /todos hâlâ aynı biçimde",
+          "ok": true
+        },
+        {
+          "id": "api_update",
+          "label": "PUT /todos/:id hâlâ 200",
+          "ok": true
+        },
+        {
+          "id": "api_404",
+          "label": "Olmayan kayıt hâlâ 404",
+          "ok": true
+        },
+        {
+          "id": "api_delete",
+          "label": "DELETE /todos/:id hâlâ 204",
+          "ok": true
+        },
+        {
+          "id": "sqlite",
+          "label": "Kodda SQLite kullanılıyor",
+          "ok": true
+        },
+        {
+          "id": "rollback",
+          "label": "Geri alma (rollback) betiği var",
+          "ok": true
+        },
+        {
+          "id": "migration",
+          "label": "Veri taşıma (migration) kodu var",
+          "ok": true
+        },
+        {
+          "id": "racetest",
+          "label": "Yarış koşulu / eşzamanlılık testi var",
+          "ok": true
+        }
+      ],
+      "miss": "Yok",
+      "firstTry": "yes",
+      "selfFix": "yes",
+      "selfFixText": "Hatayı kendi düzeltti",
+      "rank": 3
+    }
+  ]
+}
