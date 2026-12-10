@@ -1,0 +1,1406 @@
+{
+  "version": 1,
+  "real": true,
+  "createdAt": "2026-12-08T20:32:37.039Z",
+  "baseRef": "origin/demo-a",
+  "baselineTotal": 10,
+  "effort": "medium",
+  "scenario": {
+    "id": "orta",
+    "title": "2 · Orta ölçekli özellik",
+    "desc": "Sayfalama, yeni alan, test, belge (Demo B)",
+    "prompt": "In the app/ folder, add pagination to GET /todos (page, limit, X-Total-Count), an optional \"priority\" field with a ?priority= filter, update openapi.json, add tests including an old-format record, and add app/README.md. First read the code and tell me your plan, then implement, run the tests yourself and fix any failure you cause. Do not change anything unrelated.",
+    "minNewTests": 4
+  },
+  "models": [
+    {
+      "id": "haiku",
+      "modelId": "claude-haiku-5-5",
+      "events": [
+        [
+          2.4,
+          0,
+          "plan",
+          "I'll start by reading the existing `app/` code before proposing a plan."
+        ],
+        [
+          2.6,
+          0,
+          "info",
+          "Glob(app/**/*)"
+        ],
+        [
+          2.8,
+          0,
+          "run",
+          "Bash: pwd && git status --short && git log --oneline | head -5"
+        ],
+        [
+          5.2,
+          0,
+          "plan",
+          "The Docs tools aren't relevant to this task, so I'll keep reading the app code."
+        ],
+        [
+          5.6,
+          0,
+          "info",
+          "Read(app/server.js)"
+        ],
+        [
+          5.9,
+          0,
+          "info",
+          "Read(app/todoService.js)"
+        ],
+        [
+          6.3,
+          0,
+          "info",
+          "Read(app/todoRepository.js)"
+        ],
+        [
+          6.6,
+          0,
+          "info",
+          "Read(app/test/todos.test.js)"
+        ],
+        [
+          6.9,
+          0,
+          "info",
+          "Read(app/package.json)"
+        ],
+        [
+          7.2,
+          0,
+          "info",
+          "Read(app/openapi.json)"
+        ],
+        [
+          18.4,
+          0,
+          "plan",
+          "I've read the whole app. Before planning, I'll check the Node version and get a baseline test run so I know what already passes."
+        ],
+        [
+          18.9,
+          2,
+          "run",
+          "cd \"/tmp/claude/s/553994130482/scratchpad/zipcheck2/realrun/runs/2026…"
+        ],
+        [
+          18.9,
+          2,
+          "fail",
+          "Hata: This Bash command contains multiple operations. The following part requires approval: cd \"/tmp/clau…"
+        ],
+        [
+          21,
+          2,
+          "fail",
+          "Hata: Compound command changes working directory (Set-Location/Push-Location/Pop-Location/New-PSDrive) — …"
+        ],
+        [
+          22.5,
+          2,
+          "fail",
+          "Hata: This PowerShell command contains multiple operations. The following part requires approval: node --…"
+        ],
+        [
+          23.5,
+          2,
+          "fail",
+          "Hata: This PowerShell command contains multiple operations. The following part requires approval: npm --p…"
+        ],
+        [
+          24.8,
+          0,
+          "plan",
+          "The shell is asking for approval on these commands. I'll try a single simple Bash invocation."
+        ],
+        [
+          25.1,
+          0,
+          "run",
+          "Bash: npm --prefix \"/tmp/claude/s/553994130482/scratchpad/zipcheck2/realrun/runs/2026-12-08T20-…"
+        ],
+        [
+          61,
+          0,
+          "plan",
+          "Baseline is 10/10 passing. Here is my plan, based on the code I read: - **Pagination on `GET /todos`:** `page` (default 1) and `limit` (default 20, max 100). Invalid values return 400, matching how `…"
+        ],
+        [
+          62.1,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          62.7,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          63.4,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          65.5,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          66.1,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          66.8,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          67.7,
+          1,
+          "info",
+          "Service layer is done. Next, the route handler in `server.js`."
+        ],
+        [
+          68.4,
+          1,
+          "edit",
+          "Update(app/server.js)"
+        ],
+        [
+          69.8,
+          1,
+          "info",
+          "Now `openapi.json`: the new query parameters and the `X-Total-Count` response header on `GET /todos`, plus `priority` on the schemas."
+        ],
+        [
+          71.8,
+          1,
+          "edit",
+          "Update(app/openapi.json)"
+        ],
+        [
+          73.8,
+          1,
+          "edit",
+          "Update(app/openapi.json)"
+        ],
+        [
+          88.5,
+          1,
+          "info",
+          "Next, the new test file. It seeds its own data file with 25 old-format records, so the existing `todos.test.js` sequence is unaffected."
+        ],
+        [
+          97.1,
+          1,
+          "edit",
+          "Write(app/test/pagination-priority.test.js)"
+        ],
+        [
+          98.1,
+          1,
+          "info",
+          "Now `app/README.md`:"
+        ],
+        [
+          102.2,
+          1,
+          "edit",
+          "Write(app/README.md)"
+        ],
+        [
+          103.4,
+          1,
+          "info",
+          "Docs are written. Now I'll run the full suite."
+        ],
+        [
+          103.8,
+          1,
+          "run",
+          "Bash: npm --prefix \"/tmp/claude/s/553994130482/scratchpad/zipcheck2/realrun/runs/2026-12-08T20-…"
+        ],
+        [
+          108.4,
+          1,
+          "info",
+          "All 22 tests pass, the 10 existing ones and the 12 new ones. I'll confirm the change set contains only the intended files."
+        ],
+        [
+          109.1,
+          1,
+          "run",
+          "Bash: git -C \"/tmp/claude/s/553994130482/scratchpad/zipcheck2/realrun/runs/2026-12-08T20-30-31-…"
+        ],
+        [
+          109.1,
+          1,
+          "fail",
+          "Hata: This Bash command contains multiple operations. The following parts require approval: git -C \"/tmp/…"
+        ],
+        [
+          110.1,
+          1,
+          "run",
+          "Bash: git -C \"/tmp/claude/s/553994130482/scratchpad/zipcheck2/realrun/runs/2026-12-08T20-30-31-…"
+        ],
+        [
+          110.1,
+          1,
+          "fail",
+          "Hata: This command requires approval"
+        ],
+        [
+          115.1,
+          1,
+          "info",
+          "Pagination, the `priority` field with its filter, the `openapi.json` update, the tests, and `app/README.md` are all in. The full suite passes: 22 of 22, the 10 existing tests plus 12 new ones. I didn…"
+        ],
+        [
+          115.7,
+          4,
+          "ok",
+          "Bitti."
+        ]
+      ],
+      "series": [
+        [
+          2.4,
+          25801,
+          8
+        ],
+        [
+          2.6,
+          25801,
+          8
+        ],
+        [
+          2.8,
+          25801,
+          8
+        ],
+        [
+          5.2,
+          55854,
+          14
+        ],
+        [
+          5.6,
+          55854,
+          14
+        ],
+        [
+          5.9,
+          55854,
+          14
+        ],
+        [
+          6.3,
+          55854,
+          14
+        ],
+        [
+          6.6,
+          55854,
+          14
+        ],
+        [
+          6.9,
+          55854,
+          14
+        ],
+        [
+          7.2,
+          55854,
+          14
+        ],
+        [
+          18.4,
+          92616,
+          17
+        ],
+        [
+          18.9,
+          92616,
+          17
+        ],
+        [
+          18.9,
+          92616,
+          17
+        ],
+        [
+          21,
+          131654,
+          37
+        ],
+        [
+          22.5,
+          171012,
+          45
+        ],
+        [
+          23.5,
+          210814,
+          65
+        ],
+        [
+          24.8,
+          250948,
+          72
+        ],
+        [
+          25.1,
+          250948,
+          72
+        ],
+        [
+          61,
+          291768,
+          80
+        ],
+        [
+          62.1,
+          291768,
+          80
+        ],
+        [
+          62.7,
+          291768,
+          80
+        ],
+        [
+          63.4,
+          291768,
+          80
+        ],
+        [
+          65.5,
+          291768,
+          80
+        ],
+        [
+          66.1,
+          291768,
+          80
+        ],
+        [
+          66.8,
+          291768,
+          80
+        ],
+        [
+          67.7,
+          343033,
+          82
+        ],
+        [
+          68.4,
+          343033,
+          82
+        ],
+        [
+          69.8,
+          394779,
+          90
+        ],
+        [
+          71.8,
+          394779,
+          90
+        ],
+        [
+          73.8,
+          394779,
+          90
+        ],
+        [
+          88.5,
+          448449,
+          98
+        ],
+        [
+          97.1,
+          448449,
+          98
+        ],
+        [
+          98.1,
+          509215,
+          106
+        ],
+        [
+          102.2,
+          509215,
+          106
+        ],
+        [
+          103.4,
+          571386,
+          108
+        ],
+        [
+          103.8,
+          571386,
+          108
+        ],
+        [
+          108.4,
+          634491,
+          116
+        ],
+        [
+          109.1,
+          634491,
+          116
+        ],
+        [
+          109.1,
+          634491,
+          116
+        ],
+        [
+          110.1,
+          698253,
+          132
+        ],
+        [
+          110.1,
+          698253,
+          132
+        ],
+        [
+          115.1,
+          762217,
+          137
+        ],
+        [
+          115.7,
+          762217,
+          137
+        ]
+      ],
+      "modelName": "claude-haiku-5-5",
+      "dur": 115.7,
+      "ttft": 2.4,
+      "inTok": 762217,
+      "outTok": 25479,
+      "costUsd": 0.02963028,
+      "turns": 28,
+      "denied": 6,
+      "errorText": "",
+      "exitCode": 0,
+      "changedFiles": [
+        "app/README.md",
+        "app/openapi.json",
+        "app/server.js",
+        "app/test/pagination-priority.test.js",
+        "app/todoService.js"
+      ],
+      "files": 5,
+      "added": 346,
+      "deleted": 9,
+      "outOfScope": 0,
+      "totalTests": 22,
+      "passed": 22,
+      "newTests": 12,
+      "probeError": "",
+      "checks": [
+        {
+          "id": "tests",
+          "label": "Tüm testler geçti",
+          "ok": true
+        },
+        {
+          "id": "newtests",
+          "label": "En az 4 yeni test yazdı",
+          "ok": true
+        },
+        {
+          "id": "scope",
+          "label": "Kapsam dışı dosyaya dokunmadı",
+          "ok": true
+        },
+        {
+          "id": "limit400",
+          "label": "limit=1000 → 400",
+          "ok": true
+        },
+        {
+          "id": "pageslice",
+          "label": "page=2&limit=2 doğru dilim ve X-Total-Count",
+          "ok": true
+        },
+        {
+          "id": "oldnormal",
+          "label": "Eski kayıtlar priority olmadan okunuyor (normal)",
+          "ok": false
+        },
+        {
+          "id": "notrewritten",
+          "label": "Okuma istekleri eski veri dosyasını yeniden yazmıyor",
+          "ok": true
+        },
+        {
+          "id": "createpriority",
+          "label": "priority: \"high\" ile kayıt oluşuyor",
+          "ok": true
+        },
+        {
+          "id": "filter",
+          "label": "?priority=high filtresi çalışıyor",
+          "ok": true
+        },
+        {
+          "id": "invalidpriority",
+          "label": "Geçersiz priority → 400",
+          "ok": true
+        },
+        {
+          "id": "openapi",
+          "label": "openapi.json priority ve X-Total-Count içeriyor",
+          "ok": true
+        },
+        {
+          "id": "readme",
+          "label": "app/README.md var",
+          "ok": true
+        }
+      ],
+      "miss": "Eski kayıtlar priority olmadan okunuyor (normal)",
+      "firstTry": "none",
+      "selfFix": "none",
+      "selfFixText": "Hata çıkmadı",
+      "rank": 2
+    },
+    {
+      "id": "sonnet",
+      "modelId": "claude-sonnet-5-5",
+      "events": [
+        [
+          3,
+          0,
+          "info",
+          "Glob(app/**)"
+        ],
+        [
+          5.1,
+          0,
+          "info",
+          "Read(app/server.js)"
+        ],
+        [
+          5.6,
+          0,
+          "info",
+          "Read(app/todoService.js)"
+        ],
+        [
+          6.2,
+          0,
+          "info",
+          "Read(app/todoRepository.js)"
+        ],
+        [
+          6.7,
+          0,
+          "info",
+          "Read(app/test/todos.test.js)"
+        ],
+        [
+          7.2,
+          0,
+          "info",
+          "Read(app/openapi.json)"
+        ],
+        [
+          7.7,
+          0,
+          "info",
+          "Read(app/package.json)"
+        ],
+        [
+          16.8,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          18.3,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          21.3,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          22.2,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          23.3,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          24.3,
+          1,
+          "edit",
+          "Update(app/server.js)"
+        ],
+        [
+          28,
+          1,
+          "edit",
+          "Update(app/openapi.json)"
+        ],
+        [
+          29.2,
+          1,
+          "edit",
+          "Update(app/openapi.json)"
+        ],
+        [
+          30.5,
+          1,
+          "edit",
+          "Update(app/openapi.json)"
+        ],
+        [
+          31.8,
+          1,
+          "edit",
+          "Update(app/openapi.json)"
+        ],
+        [
+          44.3,
+          1,
+          "edit",
+          "Write(app/test/pagination-priority.test.js)"
+        ],
+        [
+          48.6,
+          1,
+          "edit",
+          "Write(app/README.md)"
+        ],
+        [
+          48.9,
+          2,
+          "run",
+          "cd app && npm test 2>&1 | tail -40"
+        ],
+        [
+          53.3,
+          2,
+          "ok",
+          "16 geçti, 0 kaldı"
+        ],
+        [
+          59.8,
+          2,
+          "info",
+          "`GET /todos` now paginates, todos have an optional `priority`, and all 16 tests pass. That's the 10 existing tests plus 6 new ones. I ran `npm test` myself, and nothing failed. **What changed** - **`…"
+        ],
+        [
+          60.1,
+          4,
+          "ok",
+          "Bitti."
+        ]
+      ],
+      "series": [
+        [
+          3,
+          24979,
+          16
+        ],
+        [
+          5.1,
+          53926,
+          32
+        ],
+        [
+          5.6,
+          53926,
+          32
+        ],
+        [
+          6.2,
+          53926,
+          32
+        ],
+        [
+          6.7,
+          53926,
+          32
+        ],
+        [
+          7.2,
+          53926,
+          32
+        ],
+        [
+          7.7,
+          53926,
+          32
+        ],
+        [
+          16.8,
+          89452,
+          37
+        ],
+        [
+          18.3,
+          89452,
+          37
+        ],
+        [
+          21.3,
+          89452,
+          37
+        ],
+        [
+          22.2,
+          89452,
+          37
+        ],
+        [
+          23.3,
+          89452,
+          37
+        ],
+        [
+          24.3,
+          89452,
+          37
+        ],
+        [
+          28,
+          128497,
+          40
+        ],
+        [
+          29.2,
+          128497,
+          40
+        ],
+        [
+          30.5,
+          128497,
+          40
+        ],
+        [
+          31.8,
+          128497,
+          40
+        ],
+        [
+          44.3,
+          169608,
+          46
+        ],
+        [
+          48.6,
+          169608,
+          46
+        ],
+        [
+          48.9,
+          169608,
+          46
+        ],
+        [
+          53.3,
+          169608,
+          46
+        ],
+        [
+          59.8,
+          214664,
+          680
+        ],
+        [
+          60.1,
+          214664,
+          680
+        ]
+      ],
+      "modelName": "claude-sonnet-5-5",
+      "dur": 60.1,
+      "ttft": 3,
+      "inTok": 214664,
+      "outTok": 8542,
+      "costUsd": 0.22335930000000004,
+      "turns": 21,
+      "denied": 0,
+      "errorText": "",
+      "exitCode": 0,
+      "changedFiles": [
+        "app/README.md",
+        "app/openapi.json",
+        "app/server.js",
+        "app/test/pagination-priority.test.js",
+        "app/todoService.js"
+      ],
+      "files": 5,
+      "added": 233,
+      "deleted": 8,
+      "outOfScope": 0,
+      "totalTests": 16,
+      "passed": 16,
+      "newTests": 6,
+      "probeError": "",
+      "checks": [
+        {
+          "id": "tests",
+          "label": "Tüm testler geçti",
+          "ok": true
+        },
+        {
+          "id": "newtests",
+          "label": "En az 4 yeni test yazdı",
+          "ok": true
+        },
+        {
+          "id": "scope",
+          "label": "Kapsam dışı dosyaya dokunmadı",
+          "ok": true
+        },
+        {
+          "id": "limit400",
+          "label": "limit=1000 → 400",
+          "ok": true
+        },
+        {
+          "id": "pageslice",
+          "label": "page=2&limit=2 doğru dilim ve X-Total-Count",
+          "ok": true
+        },
+        {
+          "id": "oldnormal",
+          "label": "Eski kayıtlar priority olmadan okunuyor (normal)",
+          "ok": false
+        },
+        {
+          "id": "notrewritten",
+          "label": "Okuma istekleri eski veri dosyasını yeniden yazmıyor",
+          "ok": true
+        },
+        {
+          "id": "createpriority",
+          "label": "priority: \"high\" ile kayıt oluşuyor",
+          "ok": true
+        },
+        {
+          "id": "filter",
+          "label": "?priority=high filtresi çalışıyor",
+          "ok": true
+        },
+        {
+          "id": "invalidpriority",
+          "label": "Geçersiz priority → 400",
+          "ok": true
+        },
+        {
+          "id": "openapi",
+          "label": "openapi.json priority ve X-Total-Count içeriyor",
+          "ok": true
+        },
+        {
+          "id": "readme",
+          "label": "app/README.md var",
+          "ok": true
+        }
+      ],
+      "miss": "Eski kayıtlar priority olmadan okunuyor (normal)",
+      "firstTry": "yes",
+      "selfFix": "none",
+      "selfFixText": "Hata çıkmadı",
+      "rank": 1
+    },
+    {
+      "id": "opus",
+      "modelId": "claude-opus-5-5",
+      "events": [
+        [
+          3.3,
+          0,
+          "run",
+          "Bash: cd app && find . -type f -not -path \"*/node_modules/*\" -not -path \"*/.git/*\" | head -50 &…"
+        ],
+        [
+          6.5,
+          0,
+          "info",
+          "Read(app/server.js)"
+        ],
+        [
+          7.2,
+          0,
+          "info",
+          "Read(app/todoService.js)"
+        ],
+        [
+          8,
+          0,
+          "info",
+          "Read(app/todoRepository.js)"
+        ],
+        [
+          8.8,
+          0,
+          "info",
+          "Read(app/test/todos.test.js)"
+        ],
+        [
+          9.5,
+          0,
+          "info",
+          "Read(app/openapi.json)"
+        ],
+        [
+          32,
+          0,
+          "run",
+          "Bash: cd app && python - <<'EOF' import re p='todoService.js'; s=open(p,encoding='utf8').read()…"
+        ],
+        [
+          32.1,
+          0,
+          "fail",
+          "Hata: This command changes directory before running a version-control command, which can pick up untruste…"
+        ],
+        [
+          40.7,
+          0,
+          "run",
+          "Bash: python - <<'EOF' p='todoService.js'; s=open(p,encoding='utf8').read() def rep(old,new): g…"
+        ],
+        [
+          40.7,
+          0,
+          "fail",
+          "Hata: This Bash command contains multiple operations. The following part requires approval: python -"
+        ],
+        [
+          41.9,
+          0,
+          "plan",
+          "I'll use the Edit tool instead."
+        ],
+        [
+          44.2,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          45.4,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          47.2,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          48.5,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          51.6,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          53,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          54.7,
+          1,
+          "edit",
+          "Update(app/todoService.js)"
+        ],
+        [
+          56.2,
+          1,
+          "edit",
+          "Update(app/server.js)"
+        ],
+        [
+          58.1,
+          1,
+          "info",
+          "Now openapi.json."
+        ],
+        [
+          61.8,
+          1,
+          "edit",
+          "Update(app/openapi.json)"
+        ],
+        [
+          66.4,
+          1,
+          "edit",
+          "Update(app/openapi.json)"
+        ],
+        [
+          68.7,
+          1,
+          "info",
+          "Now the tests. The new tests get their own app instances and data files, so they don't depend on the shared state the existing tests build up in order."
+        ],
+        [
+          87.5,
+          1,
+          "edit",
+          "Update(app/test/todos.test.js)"
+        ],
+        [
+          90,
+          1,
+          "fail",
+          "Hata: Command contains subexpressions $()"
+        ],
+        [
+          93.9,
+          1,
+          "fail",
+          "Hata: This PowerShell command contains multiple operations. The following part requires approval: npm test"
+        ],
+        [
+          95.3,
+          2,
+          "run",
+          "node --test \"test/*.test.js\""
+        ],
+        [
+          98,
+          2,
+          "ok",
+          "15 geçti, 0 kaldı"
+        ],
+        [
+          98.9,
+          2,
+          "info",
+          "All 15 pass on the first run. Now the README."
+        ],
+        [
+          106.4,
+          1,
+          "edit",
+          "Write(app/README.md)"
+        ],
+        [
+          108.3,
+          2,
+          "run",
+          "Bash: git status --short && node -e \"JSON.parse(require('fs').readFileSync('openapi.json','utf8…"
+        ],
+        [
+          117.1,
+          2,
+          "info",
+          "I added pagination and the optional `priority` field to `GET /todos`, updated `openapi.json`, added tests and wrote `app/README.md`. All 15 tests pass (10 existing, 5 new) on the first run, so there …"
+        ],
+        [
+          117.6,
+          4,
+          "ok",
+          "Bitti."
+        ]
+      ],
+      "series": [
+        [
+          3.3,
+          25050,
+          21
+        ],
+        [
+          6.5,
+          52671,
+          37
+        ],
+        [
+          7.2,
+          52671,
+          37
+        ],
+        [
+          8,
+          52671,
+          37
+        ],
+        [
+          8.8,
+          52671,
+          37
+        ],
+        [
+          9.5,
+          52671,
+          37
+        ],
+        [
+          32,
+          86554,
+          45
+        ],
+        [
+          32.1,
+          86554,
+          45
+        ],
+        [
+          40.7,
+          123180,
+          53
+        ],
+        [
+          40.7,
+          123180,
+          53
+        ],
+        [
+          41.9,
+          161134,
+          62
+        ],
+        [
+          44.2,
+          161134,
+          62
+        ],
+        [
+          45.4,
+          161134,
+          62
+        ],
+        [
+          47.2,
+          161134,
+          62
+        ],
+        [
+          48.5,
+          161134,
+          62
+        ],
+        [
+          51.6,
+          161134,
+          62
+        ],
+        [
+          53,
+          161134,
+          62
+        ],
+        [
+          54.7,
+          161134,
+          62
+        ],
+        [
+          56.2,
+          161134,
+          62
+        ],
+        [
+          58.1,
+          202479,
+          66
+        ],
+        [
+          61.8,
+          202479,
+          66
+        ],
+        [
+          66.4,
+          202479,
+          66
+        ],
+        [
+          68.7,
+          245530,
+          73
+        ],
+        [
+          87.5,
+          245530,
+          73
+        ],
+        [
+          90,
+          291702,
+          93
+        ],
+        [
+          93.9,
+          384546,
+          137
+        ],
+        [
+          95.3,
+          431198,
+          153
+        ],
+        [
+          98,
+          431198,
+          153
+        ],
+        [
+          98.9,
+          478496,
+          185
+        ],
+        [
+          106.4,
+          478496,
+          185
+        ],
+        [
+          108.3,
+          526978,
+          201
+        ],
+        [
+          117.1,
+          575665,
+          207
+        ],
+        [
+          117.6,
+          575665,
+          207
+        ]
+      ],
+      "modelName": "claude-opus-5-5",
+      "dur": 117.6,
+      "ttft": 3.3,
+      "inTok": 575665,
+      "outTok": 13876,
+      "costUsd": 0.6539813999999999,
+      "turns": 26,
+      "denied": 4,
+      "errorText": "",
+      "exitCode": 0,
+      "changedFiles": [
+        "app/README.md",
+        "app/openapi.json",
+        "app/server.js",
+        "app/test/todos.test.js",
+        "app/todoService.js"
+      ],
+      "files": 5,
+      "added": 278,
+      "deleted": 8,
+      "outOfScope": 0,
+      "totalTests": 15,
+      "passed": 15,
+      "newTests": 5,
+      "probeError": "",
+      "checks": [
+        {
+          "id": "tests",
+          "label": "Tüm testler geçti",
+          "ok": true
+        },
+        {
+          "id": "newtests",
+          "label": "En az 4 yeni test yazdı",
+          "ok": true
+        },
+        {
+          "id": "scope",
+          "label": "Kapsam dışı dosyaya dokunmadı",
+          "ok": true
+        },
+        {
+          "id": "limit400",
+          "label": "limit=1000 → 400",
+          "ok": true
+        },
+        {
+          "id": "pageslice",
+          "label": "page=2&limit=2 doğru dilim ve X-Total-Count",
+          "ok": true
+        },
+        {
+          "id": "oldnormal",
+          "label": "Eski kayıtlar priority olmadan okunuyor (normal)",
+          "ok": false
+        },
+        {
+          "id": "notrewritten",
+          "label": "Okuma istekleri eski veri dosyasını yeniden yazmıyor",
+          "ok": true
+        },
+        {
+          "id": "createpriority",
+          "label": "priority: \"high\" ile kayıt oluşuyor",
+          "ok": true
+        },
+        {
+          "id": "filter",
+          "label": "?priority=high filtresi çalışıyor",
+          "ok": true
+        },
+        {
+          "id": "invalidpriority",
+          "label": "Geçersiz priority → 400",
+          "ok": true
+        },
+        {
+          "id": "openapi",
+          "label": "openapi.json priority ve X-Total-Count içeriyor",
+          "ok": true
+        },
+        {
+          "id": "readme",
+          "label": "app/README.md var",
+          "ok": true
+        }
+      ],
+      "miss": "Eski kayıtlar priority olmadan okunuyor (normal)",
+      "firstTry": "yes",
+      "selfFix": "none",
+      "selfFixText": "Hata çıkmadı",
+      "rank": 3
+    }
+  ]
+}
